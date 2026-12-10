@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -43,7 +45,7 @@ public class ApiRest {
 
 
     @PostMapping("/platos")
-    public ResponseEntity<DishResponse> createDish(@Valid @RequestBody CreateDishRequest request) {
+    public ResponseEntity<DishResponse> createDish(@Valid @RequestBody CreateDishRequest request, @AuthenticationPrincipal Jwt jwt) {
         Dish dish = Dish.builder()
                 .nombre(request.nombre())
                 .precio(request.precio().intValueExact())
@@ -54,15 +56,15 @@ public class ApiRest {
                 .build();
 
 
-        Dish saved = createDishUseCase.execute(dish);
+        Dish saved = createDishUseCase.execute(dish, Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(DishResponse.from(saved));
     }
 
     @PatchMapping("/platos/{id}")
-    public ResponseEntity<DishResponse> updateDish(@PathVariable("id") Long id, @Valid @RequestBody UpdateDishRequest request) {
+    public ResponseEntity<DishResponse> updateDish(@PathVariable("id") Long id, @Valid @RequestBody UpdateDishRequest request, @AuthenticationPrincipal Jwt jwt) {
 
-        Dish updated = updateDishUseCase.execute(id, request.precio().intValueExact(), request.descripcion());
+        Dish updated = updateDishUseCase.execute(id, request.precio().intValueExact(), request.descripcion(), Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.ok(DishResponse.from(updated));
     }

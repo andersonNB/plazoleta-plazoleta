@@ -7,6 +7,10 @@ import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import com.pragma.plazoleta.consumer.config.RestConsumerConfig;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -99,5 +103,27 @@ class RestConsumerTest {
         assertThrows(HttpServerErrorException.class, () -> restConsumer.findById(7L));
 
         mockWebServer.takeRequest();
+    }
+
+    @Test
+    void shouldForwardAuthorizationHeaderToUsersService() throws InterruptedException {
+        // HU-5: Usuarios exige token en GET /api/usuarios/{id}. El interceptor copia el header de la petición entrante.
+        RestClient clientWithInterceptor = RestClient.builder()
+                .baseUrl(mockWebServer.url("/").toString())
+                .requestInterceptor(RestConsumerConfig.forwardAuthorization())
+                .build();
+        MockHttpServletRequest incoming = new MockHttpServletRequest();
+        incoming.addHeader(HttpHeaders.AUTHORIZATION, "Bearer token-del-admin");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(incoming));
+        try {
+            enqueue(HttpStatus.OK, "{\"id\":7,\"rol\":\"PROPIETARIO\"}");
+
+            new UserRestConsumer(clientWithInterceptor).findById(7L);
+
+            RecordedRequest sent = mockWebServer.takeRequest();
+            assertEquals("Bearer token-del-admin", sent.getHeader(HttpHeaders.AUTHORIZATION));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 }

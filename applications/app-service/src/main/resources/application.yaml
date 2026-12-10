@@ -47,3 +47,6 @@ resilience4j:
         slidingWindowSize: 10
         minimumNumberOfCalls: 10
         waitDurationInOpenState: "10s"
+
+jwt:
+  secret: "${JWT_SECRET}"

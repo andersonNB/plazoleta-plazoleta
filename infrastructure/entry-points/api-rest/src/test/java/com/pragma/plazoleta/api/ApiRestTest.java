@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -20,10 +22,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 // Test del entry point: levanta SOLO la capa web (TestConfig) y simula el caso de uso.
 // Aquí se prueba HTTP: ruta, validaciones R1-R4 del DTO, status y JSON. R5 es del caso de uso (CreateRestaurantUseCaseTest).
-@SpringBootTest(classes = TestConfig.class)
+@SpringBootTest(classes = TestConfig.class, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestTest {
 
     private static final String URL = "/api/restaurantes";
@@ -46,9 +49,24 @@ class ApiRestTest {
 
     private RestTestClient client;
 
+    private MockMvc mvc;
+
     @BeforeEach
     void setup() {
-        client = RestTestClient.bindToApplicationContext(context).build();
+        // apply(springSecurity()): mete los filtros de seguridad en el MockMvc (sin esto no hay 401/403).
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        // HU-5: crear restaurante es solo del ADMINISTRADOR; por defecto los tests van con su token.
+        client = clientAs(1, "ADMINISTRADOR");
+    }
+
+    // Cliente que manda el token de un usuario con ese id y rol.
+    private RestTestClient clientAs(long userId, String rol) {
+        return RestTestClient.bindTo(mvc).defaultHeader("Authorization", JwtTestTokens.bearer(userId, rol)).build();
+    }
+
+    // Cliente sin token: para probar el 401.
+    private RestTestClient anonymous() {
+        return RestTestClient.bindTo(mvc).build();
     }
 
     // JSON válido; cada test cambia solo el campo que le interesa.
@@ -159,5 +177,33 @@ class ApiRestTest {
 
         post(body("Sabor 21", "900123456", "+573005698325"))
                 .expectStatus().isEqualTo(503);
+    }
+
+    // ---------- HU-5: seguridad ----------
+
+    @Test
+    void shouldReturn401WhenCreatingRestaurantWithoutToken() {
+        anonymous().post().uri(URL).contentType(MediaType.APPLICATION_JSON)
+                .body(body("Sabor 21", "900123456", "+573005698325")).exchange()
+                .expectStatus().isUnauthorized();
+        verify(createRestaurantUseCase, never()).execute(any());
+    }
+
+    @Test
+    void shouldReturn403WhenOwnerTriesToCreateRestaurant() {
+        // Token válido, pero rol PROPIETARIO: solo el ADMINISTRADOR crea restaurantes.
+        clientAs(7, "PROPIETARIO").post().uri(URL).contentType(MediaType.APPLICATION_JSON)
+                .body(body("Sabor 21", "900123456", "+573005698325")).exchange()
+                .expectStatus().isForbidden();
+        verify(createRestaurantUseCase, never()).execute(any());
+    }
+
+    @Test
+    void shouldReturn401WhenTokenIsSignedWithAnotherSecret() {
+        // Token "falso": firma inválida -> el decoder lo rechaza.
+        RestTestClient.bindTo(mvc).defaultHeader("Authorization", "Bearer abc.def.ghi").build()
+                .post().uri(URL).contentType(MediaType.APPLICATION_JSON)
+                .body(body("Sabor 21", "900123456", "+573005698325")).exchange()
+                .expectStatus().isUnauthorized();
     }
 }
