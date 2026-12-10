@@ -5,6 +5,7 @@ import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
+import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,10 @@ class ApiRestTest {
     private CreateDishUseCase createDishUseCase;
 
     // Cliente HTTP de pruebas: como fetch() contra la API, en memoria.
+    // ApiRest también lo necesita para arrancar (HU-4).
+    @MockitoBean
+    private UpdateDishUseCase updateDishUseCase;
+
     private RestTestClient client;
 
     @BeforeEach
