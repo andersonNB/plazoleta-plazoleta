@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.consumer;
 
+import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.user.User;
 import com.pragma.plazoleta.model.user.gateways.UserGateway;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -20,7 +21,7 @@ public class UserRestConsumer implements UserGateway {
 
 
     @Override
-    @CircuitBreaker(name = "findUserById")
+    @CircuitBreaker(name = "findUserById", fallbackMethod = "findByIdFallback")
     public Optional<User> findById(Long id) {
         try {
             UserApiResponse response = restClient.get()
@@ -31,5 +32,9 @@ public class UserRestConsumer implements UserGateway {
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         }
+    }
+
+    private Optional<User> findByIdFallback(Long id, Throwable error) {
+        throw new UserServiceUnavailableException("El servicio de usuarios no está disponible");
     }
 }
