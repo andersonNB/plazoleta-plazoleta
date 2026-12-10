@@ -1,13 +1,11 @@
 package com.pragma.plazoleta.api;
 
-import com.pragma.plazoleta.api.dto.CreateDishRequest;
-import com.pragma.plazoleta.api.dto.CreateRestaurantRequest;
-import com.pragma.plazoleta.api.dto.DishResponse;
-import com.pragma.plazoleta.api.dto.RestaurantResponse;
+import com.pragma.plazoleta.api.dto.*;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
+import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,6 +22,7 @@ public class ApiRest {
 
     private final CreateRestaurantUseCase createRestaurantUseCase;
     private final CreateDishUseCase createDishUseCase;
+    private final UpdateDishUseCase updateDishUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -58,6 +57,14 @@ public class ApiRest {
         Dish saved = createDishUseCase.execute(dish);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(DishResponse.from(saved));
+    }
+
+    @PatchMapping("/platos/{id}")
+    public ResponseEntity<DishResponse> updateDish(@PathVariable("id") Long id, @Valid @RequestBody UpdateDishRequest request) {
+
+        Dish updated = updateDishUseCase.execute(id, request.precio().intValueExact(), request.descripcion());
+
+        return ResponseEntity.ok(DishResponse.from(updated));
     }
 
 }

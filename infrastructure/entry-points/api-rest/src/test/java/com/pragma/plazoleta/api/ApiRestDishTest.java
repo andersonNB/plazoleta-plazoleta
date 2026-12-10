@@ -4,6 +4,7 @@ import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
+import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -36,6 +37,10 @@ class ApiRestDishTest {
     // ApiRest lo necesita para arrancar aunque aquí no se use.
     @MockitoBean
     private CreateRestaurantUseCase createRestaurantUseCase;
+
+    // ApiRest también lo necesita para arrancar (HU-4).
+    @MockitoBean
+    private UpdateDishUseCase updateDishUseCase;
 
     private RestTestClient client;
 
@@ -113,5 +118,57 @@ class ApiRestDishTest {
         post(body("25000"))
                 .expectStatus().isNotFound()
                 .expectBody().jsonPath("$.message").isEqualTo("El restaurante no existe");
+    }
+
+    // ---------- HU-4: PATCH /api/platos/{id} ----------
+
+    private RestTestClient.ResponseSpec patch(String id, String json) {
+        return client.patch().uri(URL + "/" + id).contentType(MediaType.APPLICATION_JSON).body(json).exchange();
+    }
+
+    @Test
+    void shouldReturn200WithUpdatedDishAndIgnoreName() {
+        when(updateDishUseCase.execute(10L, 30000, "Nueva")).thenReturn(Dish.builder().id(10L).nombre("Bandeja")
+                .precio(30000).descripcion("Nueva").idCategoria(2L).idRestaurante(5L).activo(true).build());
+
+        // "nombre" viaja en el JSON, pero UpdateDishRequest no lo tiene: Jackson lo ignora (R1).
+        patch("10", "{\"precio\":30000,\"descripcion\":\"Nueva\",\"nombre\":\"Hack\"}")
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.precio").isEqualTo(30000)
+                .jsonPath("$.descripcion").isEqualTo("Nueva")
+                .jsonPath("$.nombre").isEqualTo("Bandeja");
+
+        verify(updateDishUseCase).execute(10L, 30000, "Nueva");
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatePriceIsZero() {
+        // Requiere @Valid en el parámetro del PATCH; sin él, la validación del DTO no corre.
+        patch("10", "{\"precio\":0,\"descripcion\":\"Nueva\"}")
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.message").isEqualTo("El precio debe ser mayor que 0");
+        verify(updateDishUseCase, never()).execute(any(), any(), any());
+    }
+
+    @Test
+    void shouldReturn400WhenUpdateDescriptionIsMissing() {
+        patch("10", "{\"precio\":30000}").expectStatus().isBadRequest();
+        verify(updateDishUseCase, never()).execute(any(), any(), any());
+    }
+
+    @Test
+    void shouldReturn404WhenUpdatingNonExistingDish() {
+        when(updateDishUseCase.execute(99L, 30000, "Nueva")).thenThrow(new NotFoundException("El plato no existe"));
+
+        patch("99", "{\"precio\":30000,\"descripcion\":\"Nueva\"}")
+                .expectStatus().isNotFound()
+                .expectBody().jsonPath("$.message").isEqualTo("El plato no existe");
+    }
+
+    @Test
+    void shouldReturn400WhenDishIdIsNotANumber() {
+        patch("abc", "{\"precio\":30000,\"descripcion\":\"Nueva\"}").expectStatus().isBadRequest();
+        verify(updateDishUseCase, never()).execute(any(), any(), any());
     }
 }
