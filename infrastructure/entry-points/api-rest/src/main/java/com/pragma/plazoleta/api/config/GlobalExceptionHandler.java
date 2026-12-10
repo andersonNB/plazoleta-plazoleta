@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api.config;
 
 import com.pragma.plazoleta.model.exception.BusinessException;
+import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(NotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
+    }
+
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<Map<String, String>> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", ex.getMessage()));
     }
 
 }

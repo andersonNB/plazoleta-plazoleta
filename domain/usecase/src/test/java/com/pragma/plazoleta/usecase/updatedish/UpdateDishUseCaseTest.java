@@ -2,7 +2,10 @@ package com.pragma.plazoleta.usecase.updatedish;
 
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
+import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
+import com.pragma.plazoleta.model.restaurant.Restaurant;
+import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,12 +23,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// HU-4: R1 (solo precio y descripción), R2 (el plato existe).
+// HU-4: R1 (solo precio y descripción), R2 (el plato existe). HU-5: solo el dueño del restaurante lo modifica.
 @ExtendWith(MockitoExtension.class)
 class UpdateDishUseCaseTest {
 
     @Mock
     private DishRepository dishRepository;
+
+    @Mock
+    private RestaurantRepository restaurantRepository;
 
     @InjectMocks
     private UpdateDishUseCase useCase;
@@ -35,9 +41,10 @@ class UpdateDishUseCaseTest {
         Dish existing = Dish.builder().id(10L).nombre("Bandeja").precio(25000).descripcion("Típica")
                 .urlImagen("https://img.png").idCategoria(2L).idRestaurante(5L).activo(true).build();
         when(dishRepository.findById(10L)).thenReturn(Optional.of(existing));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(7L).build()));
         when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        useCase.execute(10L, 30000, "Nueva");
+        useCase.execute(10L, 30000, "Nueva", 7L);
 
         // Lo que se mandó a guardar: 2 campos cambian, el resto queda igual que en la BD.
         ArgumentCaptor<Dish> captor = ArgumentCaptor.forClass(Dish.class);
@@ -57,9 +64,21 @@ class UpdateDishUseCaseTest {
     void shouldThrowNotFoundWhenDishDoesNotExist() {
         when(dishRepository.findById(99L)).thenReturn(Optional.empty());
 
-        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(99L, 30000, "Nueva"));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(99L, 30000, "Nueva", 7L));
 
         assertEquals("El plato no existe", ex.getMessage());
+        verify(dishRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowForbiddenWhenUserIsNotOwnerOfTheRestaurant() {
+        Dish existing = Dish.builder().id(10L).idRestaurante(5L).build();
+        when(dishRepository.findById(10L)).thenReturn(Optional.of(existing));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(7L).build()));
+
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(10L, 30000, "Nueva", 8L));
+
+        assertEquals("No eres el propietario de este restaurante", ex.getMessage());
         verify(dishRepository, never()).save(any());
     }
 }

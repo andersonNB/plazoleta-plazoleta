@@ -4,6 +4,7 @@ import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
+import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -25,7 +26,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-// Prueba solo la lógica de negocio: R3 (restaurante existe), R6 (categoría existe), R4 (activo = true).
+// Prueba solo la lógica de negocio: R3 (restaurante existe), R6 (categoría existe), R4 (activo = true),
+// HU-5: solo el dueño del restaurante (idPropietario == id del token) crea platos.
 @ExtendWith(MockitoExtension.class)
 class CreateDishUseCaseTest {
 
@@ -39,6 +41,8 @@ class CreateDishUseCaseTest {
     @InjectMocks
     private CreateDishUseCase useCase;
 
+    private static final Long OWNER = 7L;
+
     private Dish dish(Boolean activo) {
         return Dish.builder().nombre("Bandeja").precio(25000).descripcion("Típica")
                 .urlImagen("https://img.png").idCategoria(2L).idRestaurante(5L).activo(activo).build();
@@ -46,12 +50,12 @@ class CreateDishUseCaseTest {
 
     @Test
     void shouldSaveDishAlwaysActiveEvenIfItArrivesFalse() {
-        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).build()));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(OWNER).build()));
         when(categoryRepository.findById(2L)).thenReturn(Optional.of(Category.builder().id(2L).build()));
         when(dishRepository.save(any(Dish.class)))
                 .thenAnswer(inv -> ((Dish) inv.getArgument(0)).toBuilder().id(10L).build());
 
-        Dish saved = useCase.execute(dish(false));
+        Dish saved = useCase.execute(dish(false), OWNER);
 
         // Captura lo que se mandó a guardar: debe ir con activo = true (R4), aunque llegó false.
         ArgumentCaptor<Dish> captor = ArgumentCaptor.forClass(Dish.class);
@@ -64,18 +68,18 @@ class CreateDishUseCaseTest {
 
     @Test
     void shouldSaveDishActiveWhenActivoIsNull() {
-        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).build()));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(OWNER).build()));
         when(categoryRepository.findById(2L)).thenReturn(Optional.of(Category.builder().id(2L).build()));
         when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        assertTrue(useCase.execute(dish(null)).getActivo());
+        assertTrue(useCase.execute(dish(null), OWNER).getActivo());
     }
 
     @Test
     void shouldThrowNotFoundWhenRestaurantDoesNotExist() {
         when(restaurantRepository.findById(5L)).thenReturn(Optional.empty());
 
-        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(dish(true)));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(dish(true), OWNER));
 
         assertEquals("El restaurante no existe", ex.getMessage());
         // Corta antes: ni consulta la categoría ni guarda.
@@ -85,12 +89,24 @@ class CreateDishUseCaseTest {
 
     @Test
     void shouldThrowNotFoundWhenCategoryDoesNotExist() {
-        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).build()));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(OWNER).build()));
         when(categoryRepository.findById(2L)).thenReturn(Optional.empty());
 
-        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(dish(true)));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(dish(true), OWNER));
 
         assertEquals("La categoría no existe", ex.getMessage());
+        verify(dishRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowForbiddenWhenUserIsNotOwnerOfTheRestaurant() {
+        // El restaurante 5 es del usuario 7; quien llama es el 8.
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(OWNER).build()));
+
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(dish(true), 8L));
+
+        assertEquals("No eres el propietario de este restaurante", ex.getMessage());
+        verifyNoInteractions(categoryRepository);
         verify(dishRepository, never()).save(any());
     }
 }
