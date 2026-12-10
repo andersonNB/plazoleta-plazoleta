@@ -2,9 +2,12 @@ package com.pragma.plazoleta.api;
 
 import com.pragma.plazoleta.api.dto.*;
 import com.pragma.plazoleta.model.dish.Dish;
+import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
+import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
+import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,8 @@ public class ApiRest {
     private final CreateRestaurantUseCase createRestaurantUseCase;
     private final CreateDishUseCase createDishUseCase;
     private final UpdateDishUseCase updateDishUseCase;
+    private final GetRestaurantUseCase getRestaurantUseCase;
+    private final RegisterEmployeeUseCase registerEmployeeUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -67,6 +72,23 @@ public class ApiRest {
         Dish updated = updateDishUseCase.execute(id, request.precio().intValueExact(), request.descripcion(), Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.ok(DishResponse.from(updated));
+    }
+
+    @GetMapping("/restaurantes/{id}")
+    public ResponseEntity<RestaurantResponse> getRestaurant(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(RestaurantResponse.from(getRestaurantUseCase.execute(id)));
+    }
+
+
+    @PostMapping("/restaurantes/{id}/empleados")
+    public ResponseEntity<EmployeeRestaurantResponse> registerEmployee(@PathVariable("id") Long id, @Valid @RequestBody RegisterEmployeeRequest request, @AuthenticationPrincipal Jwt jwt) {
+
+
+        EmployeeRestaurant saved = registerEmployeeUseCase.execute(id, request.idEmpleado(), Long.valueOf(jwt.getSubject()));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(EmployeeRestaurantResponse.from(saved));
+
+
     }
 
 }
