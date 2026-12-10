@@ -19,7 +19,7 @@ public class CreateDishUseCase {
 
         restaurantRepository.findById(dish.getIdRestaurante()).orElseThrow(() -> new NotFoundException("El restaurante no existe"));
 
-        categoryRepository.findByid(dish.getIdCategoria()).orElseThrow(() -> new NotFoundException("La categoría no existe"));
+        categoryRepository.findById(dish.getIdCategoria()).orElseThrow(() -> new NotFoundException("La categoría no existe"));
 
         Dish newDish = dish.toBuilder().activo(true).build();
 

@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api.config;
 
 import com.pragma.plazoleta.model.exception.BusinessException;
+import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({UserServiceUnavailableException.class, ResourceAccessException.class})
     public ResponseEntity<Map<String, String>> handleUserServiceDown() {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", "El servicio de usuarios no está disponible"));
+    }
+
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
 }
