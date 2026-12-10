@@ -3,6 +3,7 @@ package com.pragma.plazoleta.api;
 import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
+import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,10 @@ class ApiRestTest {
     // Mock del caso de uso dentro del contexto de Spring: sin él, ApiRest no arranca (no hay BD ni Usuarios aquí).
     @MockitoBean
     private CreateRestaurantUseCase createRestaurantUseCase;
+
+    // ApiRest también necesita este caso de uso para arrancar (HU-3).
+    @MockitoBean
+    private CreateDishUseCase createDishUseCase;
 
     // Cliente HTTP de pruebas: como fetch() contra la API, en memoria.
     private RestTestClient client;

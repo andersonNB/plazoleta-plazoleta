@@ -1,8 +1,12 @@
 package com.pragma.plazoleta.api;
 
+import com.pragma.plazoleta.api.dto.CreateDishRequest;
 import com.pragma.plazoleta.api.dto.CreateRestaurantRequest;
+import com.pragma.plazoleta.api.dto.DishResponse;
 import com.pragma.plazoleta.api.dto.RestaurantResponse;
+import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
+import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +23,7 @@ public class ApiRest {
 
 
     private final CreateRestaurantUseCase createRestaurantUseCase;
+    private final CreateDishUseCase createDishUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -35,6 +40,24 @@ public class ApiRest {
         Restaurant saved = createRestaurantUseCase.execute(restaurant);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(RestaurantResponse.from(saved));
+    }
+
+
+    @PostMapping("/platos")
+    public ResponseEntity<DishResponse> createDish(@Valid @RequestBody CreateDishRequest request) {
+        Dish dish = Dish.builder()
+                .nombre(request.nombre())
+                .precio(request.precio().intValueExact())
+                .descripcion(request.descripcion())
+                .urlImagen(request.urlImagen())
+                .idCategoria(request.idCategoria())
+                .idRestaurante(request.idRestaurante())
+                .build();
+
+
+        Dish saved = createDishUseCase.execute(dish);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(DishResponse.from(saved));
     }
 
 }
