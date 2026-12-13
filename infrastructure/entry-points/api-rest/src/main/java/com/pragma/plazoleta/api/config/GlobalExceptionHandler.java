@@ -1,5 +1,7 @@
 package com.pragma.plazoleta.api.config;
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
+import com.pragma.plazoleta.api.constants.ValidationConstants;
 import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
@@ -17,33 +19,35 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String MESSAGE = "message";
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Map<String, String>> handleBusiness(BusinessException ex) {
-        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        return ResponseEntity.badRequest().body(Map.of(MESSAGE, ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
         FieldError fieldError = ex.getBindingResult().getFieldError();
-        String message = fieldError != null ? fieldError.getDefaultMessage() : "Datos inválidos";
-        return ResponseEntity.badRequest().body(Map.of("message", message));
+        String message = fieldError != null ? fieldError.getDefaultMessage() : ValidationConstants.INVALID_DATA;
+        return ResponseEntity.badRequest().body(Map.of(MESSAGE, message));
     }
 
     @ExceptionHandler({UserServiceUnavailableException.class, ResourceAccessException.class})
     public ResponseEntity<Map<String, String>> handleUserServiceDown() {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", "El servicio de usuarios no está disponible"));
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(MESSAGE, ErrorMessages.USERS_SERVICE_UNAVAILABLE));
     }
 
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(NotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(MESSAGE, ex.getMessage()));
     }
 
 
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<Map<String, String>> handleForbidden(ForbiddenException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(MESSAGE, ex.getMessage()));
     }
 
 }

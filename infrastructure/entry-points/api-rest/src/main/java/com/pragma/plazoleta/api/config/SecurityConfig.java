@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.api.config;
 
+import com.pragma.plazoleta.model.constants.RoleNames;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,10 +26,10 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v3/**", "/swagger-ui/**", "/actuator/health/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/restaurantes").hasRole("ADMINISTRADOR")
-                        .requestMatchers(HttpMethod.POST, "/api/platos").hasRole("PROPIETARIO")
-                        .requestMatchers(HttpMethod.PATCH, "/api/platos/**").hasRole("PROPIETARIO")
-                        .requestMatchers(HttpMethod.POST, "/api/restaurantes/*/empleados").hasRole("PROPIETARIO")
+                        .requestMatchers(HttpMethod.POST, "/api/restaurantes").hasRole(RoleNames.ADMINISTRADOR)
+                        .requestMatchers(HttpMethod.POST, "/api/platos").hasRole(RoleNames.PROPIETARIO)
+                        .requestMatchers(HttpMethod.PATCH, "/api/platos/**").hasRole(RoleNames.PROPIETARIO)
+                        .requestMatchers(HttpMethod.POST, "/api/restaurantes/*/empleados").hasRole(RoleNames.PROPIETARIO)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

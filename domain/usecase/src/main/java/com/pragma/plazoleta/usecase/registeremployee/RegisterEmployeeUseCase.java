@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.registeremployee;
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
@@ -12,14 +13,14 @@ import lombok.RequiredArgsConstructor;
 public class RegisterEmployeeUseCase {
 
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
-    public final RestaurantRepository restaurantRepository;
+    private final RestaurantRepository restaurantRepository;
 
 
     public EmployeeRestaurant execute(Long idRestaurante, Long idEmpleado, Long idPropietario) {
-        Restaurant restaurant = restaurantRepository.findById(idRestaurante).orElseThrow(() -> new NotFoundException("El restaurante no existe"));
+        Restaurant restaurant = restaurantRepository.findById(idRestaurante).orElseThrow(() -> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
 
         if (!restaurant.getIdPropietario().equals(idPropietario)) {
-            throw new ForbiddenException("No eres el propietario de este restaurante");
+            throw new ForbiddenException(ErrorMessages.NOT_RESTAURANT_OWNER);
         }
 
         EmployeeRestaurant relation = EmployeeRestaurant.builder()

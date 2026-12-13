@@ -20,4 +20,10 @@ public class RestaurantRepositoryAdapter extends AdapterOperations<Restaurant, R
          */
         super(repository, mapper, d -> mapper.map(d, Restaurant.class/* change for domain model */));
     }
+
+
+    @Override
+    public boolean existsByNit(String nit) {
+        return repository.existsByNit(nit);
+    }
 }

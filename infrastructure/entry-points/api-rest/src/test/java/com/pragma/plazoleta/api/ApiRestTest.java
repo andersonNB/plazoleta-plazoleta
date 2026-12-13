@@ -6,6 +6,8 @@ import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
+import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
+import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,12 @@ class ApiRestTest {
     // ApiRest también lo necesita para arrancar (HU-4).
     @MockitoBean
     private UpdateDishUseCase updateDishUseCase;
+
+    // HU-6: ApiRest también los necesita para arrancar.
+    @MockitoBean
+    private GetRestaurantUseCase getRestaurantUseCase;
+    @MockitoBean
+    private RegisterEmployeeUseCase registerEmployeeUseCase;
 
     private RestTestClient client;
 

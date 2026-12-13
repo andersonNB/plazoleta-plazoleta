@@ -1,24 +1,25 @@
 package com.pragma.plazoleta.api.dto;
 
+import com.pragma.plazoleta.api.constants.ValidationConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record CreateRestaurantRequest(
-        @NotBlank(message = "El nombre es obligatorio")
-        @Pattern(regexp = "^(?!\\d+$).+$", message = "El nombre no puede ser solo números")
+        @NotBlank(message = ValidationConstants.NAME_REQUIRED)
+        @Pattern(regexp = ValidationConstants.NOT_ONLY_NUMBERS, message = ValidationConstants.NAME_NOT_ONLY_NUMBERS)
         String nombre,
-        @NotBlank(message = "El NIT es obligatorio")
-        @Pattern(regexp = "^\\d+$", message = "El NIT debe ser numérico")
+        @NotBlank(message = ValidationConstants.NIT_REQUIRED)
+        @Pattern(regexp = ValidationConstants.ONLY_NUMBERS, message = ValidationConstants.NIT_NUMERIC)
         String nit,
-        @NotBlank(message = "La dirección es obligatoria")
+        @NotBlank(message = ValidationConstants.ADDRESS_REQUIRED)
         String direccion,
-        @NotBlank(message = "El teléfono es obligatorio")
-        @Pattern(regexp = "^\\+?\\d{1,12}$", message = "El teléfono debe tener máximo 13 caracteres y puede iniciar con +")
+        @NotBlank(message = ValidationConstants.PHONE_REQUIRED)
+        @Pattern(regexp = ValidationConstants.PHONE, message = ValidationConstants.PHONE_FORMAT)
         String telefono,
-        @NotBlank(message = "La URL del logo es obligatoria")
+        @NotBlank(message = ValidationConstants.LOGO_REQUIRED)
         String urlLogo,
-        @NotNull(message = "El id del propietario es obligatorio")
+        @NotNull(message = ValidationConstants.OWNER_REQUIRED)
         Long idPropietario
 ) {
 }

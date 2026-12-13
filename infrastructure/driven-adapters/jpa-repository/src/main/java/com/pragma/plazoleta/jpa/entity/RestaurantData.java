@@ -22,6 +22,7 @@ public class RestaurantData {
     private String telefono;
     @Column(name = "url_logo")
     private String urlLogo;
+    @Column(unique = true)
     private String nit;
     @Column(name = "id_propietario")
     private Long idPropietario;

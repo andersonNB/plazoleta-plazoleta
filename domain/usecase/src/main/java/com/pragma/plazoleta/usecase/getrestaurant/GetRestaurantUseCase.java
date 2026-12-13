@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.getrestaurant;
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -11,7 +12,7 @@ public class GetRestaurantUseCase {
 
     public Restaurant execute(Long id){
         return restaurantRepository.findById(id)
-                .orElseThrow(()-> new NotFoundException("El restaurante no existe"));
+                .orElseThrow(()-> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
     }
 
 }

@@ -22,4 +22,8 @@ public class Dish {
     private Long idRestaurante;
     private Boolean activo;
 
+    public boolean hasValidPrice() {
+        return precio != null && precio > 0;
+    }
+
 }
