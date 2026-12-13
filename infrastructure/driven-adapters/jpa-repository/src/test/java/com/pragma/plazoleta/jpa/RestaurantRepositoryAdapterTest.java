@@ -10,6 +10,8 @@ import org.mockito.MockitoAnnotations;
 import org.reactivecommons.utils.ObjectMapperImp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -44,5 +46,15 @@ class RestaurantRepositoryAdapterTest {
         // Y vuelve como modelo de dominio con el id de la BD.
         assertEquals(5L, saved.getId());
         assertEquals("Sabor 21", saved.getNombre());
+    }
+
+    @Test
+    void shouldDelegateNitExistenceToRepository() {
+        // HU-2 c3: NIT único.
+        when(repository.existsByNit("900123456")).thenReturn(true);
+        when(repository.existsByNit("111")).thenReturn(false);
+
+        assertTrue(gateway.existsByNit("900123456"));
+        assertFalse(gateway.existsByNit("111"));
     }
 }

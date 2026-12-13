@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.consumer;
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.user.User;
 import com.pragma.plazoleta.model.user.gateways.UserGateway;
@@ -35,6 +36,6 @@ public class UserRestConsumer implements UserGateway {
     }
 
     private Optional<User> findByIdFallback(Long id, Throwable error) {
-        throw new UserServiceUnavailableException("El servicio de usuarios no está disponible");
+        throw new UserServiceUnavailableException(ErrorMessages.USERS_SERVICE_UNAVAILABLE);
     }
 }

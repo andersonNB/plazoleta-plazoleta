@@ -10,4 +10,6 @@ public interface RestaurantRepository {
 
     Optional<Restaurant> findById(Long id);
 
+    boolean existsByNit(String nit);
+
 }

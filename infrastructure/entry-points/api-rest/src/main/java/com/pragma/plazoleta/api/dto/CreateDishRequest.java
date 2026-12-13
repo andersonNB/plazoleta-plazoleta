@@ -1,5 +1,7 @@
 package com.pragma.plazoleta.api.dto;
 
+import com.pragma.plazoleta.api.constants.ValidationConstants;
+import com.pragma.plazoleta.model.constants.ErrorMessages;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,19 +10,19 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record CreateDishRequest(
-        @NotBlank(message = "El nombre es obligatorio")
+        @NotBlank(message = ValidationConstants.NAME_REQUIRED)
         String nombre,
-        @NotNull(message = "El precio es obligatorio")
-        @Positive(message = "El precio debe ser mayor que 0")
-        @Digits(integer = 9, fraction = 0, message = "El precio debe ser un número entero")
+        @NotNull(message = ValidationConstants.PRICE_REQUIRED)
+        @Positive(message = ErrorMessages.INVALID_PRICE)
+        @Digits(integer = 9, fraction = 0, message = ValidationConstants.PRICE_INTEGER)
         BigDecimal precio,
-        @NotBlank(message = "La descripción es obligatoria")
+        @NotBlank(message = ValidationConstants.DESCRIPTION_REQUIRED)
         String descripcion,
-        @NotBlank(message = "La URL de la imagen es obligatoria")
+        @NotBlank(message = ValidationConstants.IMAGE_REQUIRED)
         String urlImagen,
-        @NotNull(message = "La categoría es obligatoria")
+        @NotNull(message = ValidationConstants.CATEGORY_REQUIRED)
         Long idCategoria,
-        @NotNull(message = "El restaurante es obligatorio")
+        @NotNull(message = ValidationConstants.RESTAURANT_REQUIRED)
         Long idRestaurante
 ) {
 }
