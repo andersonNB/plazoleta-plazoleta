@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.createrestaurant;
 
+import com.pragma.plazoleta.model.exception.RestaurantAlreadyExistsException;
 import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -13,11 +14,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 // Test unitario puro: los dos gateways son mocks. No hay BD ni llamada HTTP real a Usuarios.
@@ -106,6 +109,20 @@ class CreateRestaurantUseCaseTest {
 
         // Act + Assert
         assertThrows(BusinessException.class, () -> useCase.execute(buildRestaurant()));
+        verify(restaurantRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowAndNotCallUsersWhenNitAlreadyExists() {
+        // HU-2 c3: ya hay un restaurante con ese NIT.
+        when(restaurantRepository.existsByNit("900123456")).thenReturn(true);
+
+        RestaurantAlreadyExistsException ex = assertThrows(RestaurantAlreadyExistsException.class,
+                () -> useCase.execute(buildRestaurant()));
+
+        assertEquals("Ya existe un restaurante con ese NIT", ex.getMessage());
+        // El NIT se revisa primero: no se gasta una llamada HTTP a Usuarios.
+        verifyNoInteractions(userGateway);
         verify(restaurantRepository, never()).save(any());
     }
 }

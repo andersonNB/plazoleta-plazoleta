@@ -2,10 +2,7 @@ package com.pragma.plazoleta.api.config;
 
 import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.api.constants.ValidationConstants;
-import com.pragma.plazoleta.model.exception.BusinessException;
-import com.pragma.plazoleta.model.exception.ForbiddenException;
-import com.pragma.plazoleta.model.exception.NotFoundException;
-import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
+import com.pragma.plazoleta.model.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -48,6 +45,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<Map<String, String>> handleForbidden(ForbiddenException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(MESSAGE, ex.getMessage()));
+    }
+
+
+    @ExceptionHandler(RestaurantAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleNitExists(RestaurantAlreadyExistsException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(MESSAGE, ex.getMessage()));
     }
 
 }

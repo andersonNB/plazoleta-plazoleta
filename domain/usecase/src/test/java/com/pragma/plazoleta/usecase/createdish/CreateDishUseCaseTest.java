@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.createdish;
 
+import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
@@ -10,6 +11,9 @@ import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -108,5 +112,29 @@ class CreateDishUseCaseTest {
         assertEquals("No eres el propietario de este restaurante", ex.getMessage());
         verifyNoInteractions(categoryRepository);
         verify(dishRepository, never()).save(any());
+    }
+
+    // El mismo test corre una vez por valor (como test.each en Jest): null, 0 y negativo.
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = {0, -1})
+    void shouldThrowAndNotSaveWhenPriceIsNotPositive(Integer price) {
+        // HU-3 c3: el dominio protege la regla aunque el dato no llegue por el DTO.
+        Dish invalid = dish(true).toBuilder().precio(price).build();
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> useCase.execute(invalid, OWNER));
+
+        assertEquals("El precio debe ser mayor que 0", ex.getMessage());
+        verifyNoInteractions(restaurantRepository, categoryRepository, dishRepository);
+    }
+
+    @Test
+    void shouldAcceptMinimumPrice() {
+        // Caso borde: 1 es el primer precio válido. Detecta si alguien cambia "> 0" por "> 1".
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(OWNER).build()));
+        when(categoryRepository.findById(2L)).thenReturn(Optional.of(Category.builder().id(2L).build()));
+        when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertEquals(1, useCase.execute(dish(true).toBuilder().precio(1).build(), OWNER).getPrecio());
     }
 }

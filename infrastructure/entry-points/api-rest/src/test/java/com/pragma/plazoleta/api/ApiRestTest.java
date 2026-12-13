@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.api;
 
+import com.pragma.plazoleta.model.exception.RestaurantAlreadyExistsException;
 import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
@@ -213,5 +214,17 @@ class ApiRestTest {
                 .post().uri(URL).contentType(MediaType.APPLICATION_JSON)
                 .body(body("Sabor 21", "900123456", "+573005698325")).exchange()
                 .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void shouldReturn409WhenNitAlreadyExists() {
+        // HU-2 c3: conflicto con un dato que ya existe -> 409 con su mensaje, no un error genérico.
+        when(createRestaurantUseCase.execute(any(Restaurant.class)))
+                .thenThrow(new RestaurantAlreadyExistsException("Ya existe un restaurante con ese NIT"));
+
+        post(body("Sabor 21", "900123456", "+573005698325"))
+                .expectStatus().isEqualTo(409)
+                .expectBody()
+                .jsonPath("$.message").isEqualTo("Ya existe un restaurante con ese NIT");
     }
 }
