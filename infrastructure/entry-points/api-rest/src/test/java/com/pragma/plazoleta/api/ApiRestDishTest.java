@@ -8,6 +8,7 @@ import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
+import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -56,6 +57,10 @@ class ApiRestDishTest {
     private RegisterEmployeeUseCase registerEmployeeUseCase;
 
     private RestTestClient client;
+
+    // ApiRest lo necesita para arrancar.
+    @MockitoBean
+    private ChangeDishStatusUseCase changeDishStatusUseCase;
 
     private MockMvc mvc;
 
@@ -244,5 +249,33 @@ class ApiRestDishTest {
         post(body("25000"))
                 .expectStatus().isForbidden()
                 .expectBody().jsonPath("$.message").isEqualTo("No eres el propietario de este restaurante");
+    }
+
+    // ---------- HU-7: PATCH /api/platos/{id}/estado ----------
+
+    private RestTestClient.ResponseSpec patchStatus(RestTestClient c, String json) {
+        return c.patch().uri(URL + "/10/estado").contentType(MediaType.APPLICATION_JSON).body(json).exchange();
+    }
+
+    @Test
+    void shouldReturn200WhenOwnerDeactivatesDish() {
+        when(changeDishStatusUseCase.execute(10L, false, 7L))
+                .thenReturn(Dish.builder().id(10L).nombre("Bandeja").activo(false).build());
+
+        patchStatus(client, "{\"activo\":false}")
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.activo").isEqualTo(false);
+    }
+
+    @Test
+    void shouldReturn400WhenStatusIsMissing() {
+        patchStatus(client, "{}").expectStatus().isBadRequest();
+        verify(changeDishStatusUseCase, never()).execute(any(), any(), any());
+    }
+
+    @Test
+    void shouldReturn403WhenClientTriesToChangeStatus() {
+        patchStatus(clientAs(3, "CLIENTE"), "{\"activo\":false}").expectStatus().isForbidden();
+        verify(changeDishStatusUseCase, never()).execute(any(), any(), any());
     }
 }

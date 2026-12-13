@@ -19,7 +19,7 @@ public class RegisterEmployeeUseCase {
     public EmployeeRestaurant execute(Long idRestaurante, Long idEmpleado, Long idPropietario) {
         Restaurant restaurant = restaurantRepository.findById(idRestaurante).orElseThrow(() -> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
 
-        if (!restaurant.getIdPropietario().equals(idPropietario)) {
+        if (!restaurant.isOwnedBy(idPropietario)) {
             throw new ForbiddenException(ErrorMessages.NOT_RESTAURANT_OWNER);
         }
 

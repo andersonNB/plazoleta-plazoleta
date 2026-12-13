@@ -20,4 +20,10 @@ public class Restaurant {
     private String telefono;
     private String urlLogo;
     private Long idPropietario;
+
+
+    public boolean isOwnedBy(Long userId) {
+        return idPropietario != null && idPropietario.equals(userId);
+    }
+
 }
