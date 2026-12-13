@@ -4,6 +4,7 @@ import com.pragma.plazoleta.api.dto.*;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
+import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
@@ -30,6 +31,7 @@ public class ApiRest {
     private final UpdateDishUseCase updateDishUseCase;
     private final GetRestaurantUseCase getRestaurantUseCase;
     private final RegisterEmployeeUseCase registerEmployeeUseCase;
+    private final ChangeDishStatusUseCase changeDishStatusUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -70,6 +72,14 @@ public class ApiRest {
     public ResponseEntity<DishResponse> updateDish(@PathVariable("id") Long id, @Valid @RequestBody UpdateDishRequest request, @AuthenticationPrincipal Jwt jwt) {
 
         Dish updated = updateDishUseCase.execute(id, request.precio().intValueExact(), request.descripcion(), Long.valueOf(jwt.getSubject()));
+
+        return ResponseEntity.ok(DishResponse.from(updated));
+    }
+
+    @PatchMapping("/platos/{id}/estado")
+    public ResponseEntity<DishResponse> changeDishStatus(@PathVariable("id") Long id, @Valid @RequestBody ChangeDishStatusRequest request, @AuthenticationPrincipal Jwt jwt) {
+
+        Dish updated = changeDishStatusUseCase.execute(id, request.activo(), Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.ok(DishResponse.from(updated));
     }

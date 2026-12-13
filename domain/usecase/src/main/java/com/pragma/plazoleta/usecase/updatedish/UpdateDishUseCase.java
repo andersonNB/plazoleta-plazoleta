@@ -24,7 +24,7 @@ public class UpdateDishUseCase {
                 .orElseThrow(() -> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
 
 
-        if (!restaurant.getIdPropietario().equals(idPropietario)) {
+        if (!restaurant.isOwnedBy(idPropietario)) {
             throw new ForbiddenException(ErrorMessages.NOT_RESTAURANT_OWNER);
         }
 

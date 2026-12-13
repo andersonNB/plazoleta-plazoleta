@@ -20,6 +20,7 @@ public final class ValidationConstants {
     public static final String RESTAURANT_REQUIRED = "El restaurante es obligatorio";
     public static final String EMPLOYEE_REQUIRED = "El id del empleado es obligatorio";
     public static final String INVALID_DATA = "Datos inválidos";
+    public static final String STATUS_REQUIRED = "El estado es obligatorio";
 
     public static final String ONLY_NUMBERS = "^\\d+$";
     public static final String NOT_ONLY_NUMBERS = "^(?!\\d+$).+$";

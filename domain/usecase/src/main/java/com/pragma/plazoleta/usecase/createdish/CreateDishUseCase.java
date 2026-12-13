@@ -28,7 +28,7 @@ public class CreateDishUseCase {
         Restaurant restaurant = restaurantRepository.findById(dish.getIdRestaurante()).orElseThrow(() -> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
 
 
-        if (!restaurant.getIdPropietario().equals(idPropietario)) {
+        if (!restaurant.isOwnedBy(idPropietario)) {
             throw new ForbiddenException(ErrorMessages.NOT_RESTAURANT_OWNER);
         }
 
