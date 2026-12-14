@@ -1,13 +1,21 @@
 package com.pragma.plazoleta.jpa;
 
 import com.pragma.plazoleta.jpa.entity.RestaurantData;
+import com.pragma.plazoleta.model.commons.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.reactivecommons.utils.ObjectMapperImp;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,5 +64,26 @@ class RestaurantRepositoryAdapterTest {
 
         assertTrue(gateway.existsByNit("900123456"));
         assertFalse(gateway.existsByNit("111"));
+    }
+
+    // HU-9: la BD ordena por nombre y corta la página; el adaptador traduce Page (Spring) a PageResult (dominio).
+    @Test
+    void shouldAskForSortedPageAndConvertToPageResult() {
+        RestaurantData alfa = new RestaurantData(1L, "Alfa", "Calle 1", "+57300", "https://a.png", "900", 7L);
+        RestaurantData media = new RestaurantData(2L, "Media", "Calle 2", "+57300", "https://m.png", "901", 7L);
+        when(repository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(alfa, media), PageRequest.of(0, 2), 3));
+
+        PageResult<Restaurant> result = gateway.findPage(0, 2);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findAll(captor.capture());
+        // El id desempata: dos restaurantes con el mismo nombre no cambian de página entre consultas.
+        assertEquals(Sort.by("nombre", "id").ascending(), captor.getValue().getSort());
+        assertEquals(0, captor.getValue().getPageNumber());
+        assertEquals(2, captor.getValue().getPageSize());
+        assertEquals("Alfa", result.getContent().get(0).getNombre());
+        assertEquals(3, result.getTotalElements());
+        assertEquals(2, result.getTotalPages());
     }
 }
