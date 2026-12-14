@@ -28,7 +28,7 @@ public class ChangeDishStatusUseCase {
         }
 
 
-        return dishRepository.save(dish.builder().activo(activo).build());
+        return dishRepository.save(dish.toBuilder().activo(activo).build());
     }
 
 }
