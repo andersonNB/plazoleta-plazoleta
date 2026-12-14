@@ -11,6 +11,7 @@ public final class ErrorMessages {
     public static final String NIT_ALREADY_EXISTS = "Ya existe un restaurante con ese NIT";
     public static final String INVALID_PRICE = "El precio debe ser mayor que 0";
     public static final String USERS_SERVICE_UNAVAILABLE = "El servicio de usuarios no está disponible";
+    public static final String INVALID_PAGINATION = "La página debe ser mayor o igual a 0 y el tamaño mayor a 0";
 
     private ErrorMessages() {
 

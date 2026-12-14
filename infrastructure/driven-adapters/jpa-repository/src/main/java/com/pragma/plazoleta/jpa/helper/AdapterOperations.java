@@ -1,7 +1,9 @@
 package com.pragma.plazoleta.jpa.helper;
 
+import com.pragma.plazoleta.model.commons.PageResult;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.data.domain.Example;
+import org.springframework.data.domain.Page;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.QueryByExampleExecutor;
 
@@ -68,5 +70,10 @@ public abstract class AdapterOperations<E, D, I, R extends CrudRepository<D, I> 
 
     public List<E> findAll() {
         return toList(repository.findAll());
+    }
+
+
+    protected PageResult<E> toPageResult(Page<D> page) {
+        return new PageResult<>(toList(page.getContent()), page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
 }
