@@ -6,6 +6,7 @@ import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDish;
+import com.pragma.plazoleta.model.order.OrderStatus;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
@@ -13,6 +14,7 @@ import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
+import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
@@ -43,6 +45,7 @@ public class ApiRest {
     private final ListRestaurantsUseCase listRestaurantsUseCase;
     private final ListDishesUseCase listDishesUseCase;
     private final CreateOrderUseCase createOrderUseCase;
+    private final ListOrdersUseCase listOrdersUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -160,6 +163,18 @@ public class ApiRest {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(OrderResponse.from(saved));
 
+    }
+
+    @GetMapping("/pedidos")
+    public ResponseEntity<PageResponse<OrderResponse>> listOrders(
+            @RequestParam(name = "estado", required = false) OrderStatus estado,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        PageResult<Order> result = listOrdersUseCase.execute(Long.valueOf(jwt.getSubject()), estado, page, size);
+
+        return ResponseEntity.ok(PageResponse.from(result, OrderResponse::from));
     }
 
 }
