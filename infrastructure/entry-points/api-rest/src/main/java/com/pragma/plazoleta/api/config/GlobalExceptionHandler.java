@@ -59,4 +59,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of(MESSAGE, ValidationConstants.INVALID_PARAMETER.formatted(ex.getName())));
     }
 
+
+    @ExceptionHandler(InvalidOrderStatusException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidOrderStatus(InvalidOrderStatusException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(MESSAGE, ex.getMessage()));
+    }
+
 }

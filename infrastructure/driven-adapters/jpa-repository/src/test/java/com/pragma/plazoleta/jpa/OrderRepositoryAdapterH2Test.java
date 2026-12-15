@@ -20,8 +20,10 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // HU-12 contra una BD real en memoria (H2): filtro, orden, paginación y carga de los platos (relación LAZY).
@@ -109,4 +111,34 @@ class OrderRepositoryAdapterH2Test {
         long queries = statistics.getPrepareStatementCount();
         assertTrue(queries <= 2, "Consultas ejecutadas: " + queries);
     }
+
+    // HU-13: de dos empleados que leyeron PENDIENTE, solo el primero se queda con el pedido.
+    @Test
+    void onlyTheFirstEmployeeShouldTakeTheOrder() {
+        Long id = save(5, OrderStatus.PENDIENTE, NOON);
+        Order read = gateway.findById(id).orElseThrow();
+        Order first = read.toBuilder().estado(OrderStatus.EN_PREPARACION).idChef(20L).build();
+        Order second = read.toBuilder().estado(OrderStatus.EN_PREPARACION).idChef(21L).build();
+
+        assertTrue(gateway.updateIfStatus(first, OrderStatus.PENDIENTE));
+        assertFalse(gateway.updateIfStatus(second, OrderStatus.PENDIENTE));
+
+        Order stored = gateway.findById(id).orElseThrow();
+        assertEquals(20L, stored.getIdChef());
+        assertEquals(OrderStatus.EN_PREPARACION, stored.getEstado());
+        assertEquals(2, stored.getPlatos().size());   // los platos no se tocan
+        assertEquals(NOON, stored.getFecha());
+    }
+
+    @Test
+    void shouldUpdateOnlyTheGivenOrder() {
+        Long id = save(5, OrderStatus.PENDIENTE, NOON);
+        Long other = save(5, OrderStatus.PENDIENTE, NOON);
+
+        gateway.updateIfStatus(gateway.findById(id).orElseThrow().changeStatus(OrderStatus.EN_PREPARACION), OrderStatus.PENDIENTE);
+
+        assertEquals(OrderStatus.PENDIENTE, gateway.findById(other).orElseThrow().getEstado());
+        assertEquals(Optional.empty(), gateway.findById(999999L));
+    }
+
 }

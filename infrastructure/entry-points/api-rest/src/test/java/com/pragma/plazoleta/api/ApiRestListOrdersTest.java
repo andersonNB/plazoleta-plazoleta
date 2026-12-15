@@ -6,6 +6,7 @@ import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDish;
 import com.pragma.plazoleta.model.order.OrderStatus;
+import com.pragma.plazoleta.usecase.assignorder.AssignOrderUseCase;
 import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
@@ -47,6 +48,10 @@ class ApiRestListOrdersTest {
 
     @MockitoBean
     private ListOrdersUseCase listOrdersUseCase;
+
+    // ApiRest lo necesita para arrancar.
+    @MockitoBean
+    private AssignOrderUseCase assignOrderUseCase;
     // ApiRest los necesita para arrancar.
     @MockitoBean
     private CreateOrderUseCase createOrderUseCase;

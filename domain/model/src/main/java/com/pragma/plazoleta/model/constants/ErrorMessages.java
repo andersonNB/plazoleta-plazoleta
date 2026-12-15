@@ -36,6 +36,10 @@ public final class ErrorMessages {
     public static final String DISH_ID_REQUIRED = "El id del plato es obligatorio";
     public static final String INVALID_QUANTITY = "La cantidad debe ser mayor que 0";
     public static final String EMPLOYEE_WITHOUT_RESTAURANT = "El empleado no tiene un restaurante asignado";
+    public static final String ORDER_NOT_FOUND = "El pedido no existe";
+    public static final String ORDER_FROM_OTHER_RESTAURANT = "El pedido no es de tu restaurante";
+    public static final String INVALID_STATUS_CHANGE = "No se puede pasar el pedido de %s a %s";
+    public static final String ORDER_STATUS_CHANGED ="El pedido cambió de estado, vuelve a consultarlo";
 
     private ErrorMessages() {
 

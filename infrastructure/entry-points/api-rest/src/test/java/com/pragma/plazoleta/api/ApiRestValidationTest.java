@@ -12,6 +12,7 @@ import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import com.pragma.plazoleta.model.user.User;
 import com.pragma.plazoleta.model.user.gateways.UserGateway;
+import com.pragma.plazoleta.usecase.assignorder.AssignOrderUseCase;
 import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
@@ -50,7 +51,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 @SpringBootTest(classes = {TestConfig.class, CreateRestaurantUseCase.class, CreateDishUseCase.class, UpdateDishUseCase.class,
         ChangeDishStatusUseCase.class, GetRestaurantUseCase.class, RegisterEmployeeUseCase.class, ListRestaurantsUseCase.class,
         ListDishesUseCase.class, CreateOrderUseCase.class,
-        ListOrdersUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
+        ListOrdersUseCase.class, AssignOrderUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestValidationTest {
 
     private static final String RESTAURANT = "{'nombre':'Sabor 21','nit':'900123456','direccion':'Calle 1','telefono':'+573005698325','urlLogo':'https://logo.png','idPropietario':7}";
