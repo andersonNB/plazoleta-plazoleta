@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 // Test del entry point: levanta SOLO la capa web (TestConfig) y simula el caso de uso.
-// Aquí se prueba HTTP: ruta, validaciones R1-R4 del DTO, status y JSON. R5 es del caso de uso (CreateRestaurantUseCaseTest).
+// Aquí se prueba HTTP: ruta, status y JSON. Las validaciones R1-R4 van en ApiRestValidationTest. R5 es del caso de uso (CreateRestaurantUseCaseTest).
 @SpringBootTest(classes = TestConfig.class, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestTest {
 
@@ -130,48 +130,11 @@ class ApiRestTest {
     }
 
     @Test
-    void shouldReturn400WithMessageWhenNameIsOnlyNumbers() {
-        // R4: "21" es solo números.
-        post(body("21", "900123456", "+573005698325"))
-                .expectStatus().isBadRequest()
-                .expectBody()
-                .jsonPath("$.message").isEqualTo("El nombre no puede ser solo números");  // mensaje del campo, no genérico
-
-        // La validación de FORMA cortó antes: el caso de uso ni se enteró.
-        verify(createRestaurantUseCase, never()).execute(any());
-    }
-
-    @Test
     void shouldAcceptNameStartingWithLettersAndEndingWithNumbers() {
         // R4, caso de la guía: "La 14" es válido.
         when(createRestaurantUseCase.execute(any(Restaurant.class))).thenAnswer(inv -> inv.getArgument(0));
 
         post(body("La 14", "900123456", "+573005698325")).expectStatus().isCreated();
-    }
-
-    @Test
-    void shouldReturn400WhenNitHasLetters() {
-        // R2: NIT solo numérico.
-        post(body("Sabor 21", "900ABC", "+573005698325"))
-                .expectStatus().isBadRequest()
-                .expectBody()
-                .jsonPath("$.message").isEqualTo("El NIT debe ser numérico");
-    }
-
-    @Test
-    void shouldReturn400WhenPhoneIsTooLong() {
-        // R3: 14 caracteres ("+" + 13 dígitos).
-        post(body("Sabor 21", "900123456", "+5730056983251"))
-                .expectStatus().isBadRequest();
-    }
-
-    @Test
-    void shouldReturn400WhenRequiredFieldsAreMissing() {
-        // R1: solo viene el nombre; faltan los demás obligatorios (incluido idPropietario, @NotNull).
-        post("{\"nombre\":\"Sabor 21\"}")
-                .expectStatus().isBadRequest();
-
-        verify(createRestaurantUseCase, never()).execute(any());
     }
 
     @Test

@@ -24,9 +24,7 @@ public class CreateOrderUseCase {
 
     public Order execute(Order order, Long idCliente) {
 
-        if (!order.hasValidDishes()) {
-            throw new BusinessException(ErrorMessages.INVALID_ORDER_DISHES);
-        }
+        order.validate();
 
 
         if (restaurantRepository.findById(order.getIdRestaurante()).isEmpty()) {

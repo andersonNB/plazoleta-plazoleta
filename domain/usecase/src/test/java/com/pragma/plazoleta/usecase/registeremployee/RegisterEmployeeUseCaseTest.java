@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.registeremployee;
 
+import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
@@ -15,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,5 +72,11 @@ class RegisterEmployeeUseCaseTest {
 
         assertThrows(NotFoundException.class, () -> useCase.execute(5L, 20L, 7L));
         verify(employeeRestaurantRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenEmployeeIsNull() {
+        assertThrows(BusinessException.class, () -> useCase.execute(5L, null, 7L));
+        verifyNoInteractions(restaurantRepository, employeeRestaurantRepository);
     }
 }

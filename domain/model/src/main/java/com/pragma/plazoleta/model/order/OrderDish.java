@@ -1,6 +1,8 @@
 package com.pragma.plazoleta.model.order;
 
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
+import com.pragma.plazoleta.model.validation.DomainValidator;
 import lombok.*;
 
 @Getter
@@ -14,10 +16,9 @@ public class OrderDish {
     private Integer cantidad;
 
 
-    public boolean hasValidQuantity() {
-
-        return cantidad != null && cantidad > 0;
-
+    public void validate() {
+        DomainValidator.requireNotNull(idPlato, ErrorMessages.DISH_ID_REQUIRED);
+        DomainValidator.requirePositive(cantidad, ErrorMessages.INVALID_QUANTITY);
     }
 
 }
