@@ -11,6 +11,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 
 @Repository
 public class DishRepositoryAdapter extends AdapterOperations<Dish, DishData, Long, DishDataRepository> implements DishRepository {
@@ -29,5 +31,10 @@ public class DishRepositoryAdapter extends AdapterOperations<Dish, DishData, Lon
                 : repository.findByIdRestauranteAndIdCategoriaAndActivoTrue(idRestaurante, idCategoria, pageRequest);
 
         return toPageResult(result);
+    }
+
+    @Override
+    public List<Dish> findAllByIds(List<Long> ids) {
+        return toList(repository.findAllById(ids));
     }
 }

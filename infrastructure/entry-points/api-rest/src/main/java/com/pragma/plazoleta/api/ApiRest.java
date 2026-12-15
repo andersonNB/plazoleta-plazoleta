@@ -4,9 +4,12 @@ import com.pragma.plazoleta.api.dto.*;
 import com.pragma.plazoleta.model.commons.PageResult;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
+import com.pragma.plazoleta.model.order.Order;
+import com.pragma.plazoleta.model.order.OrderDish;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
+import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
@@ -21,6 +24,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -37,6 +42,7 @@ public class ApiRest {
     private final ChangeDishStatusUseCase changeDishStatusUseCase;
     private final ListRestaurantsUseCase listRestaurantsUseCase;
     private final ListDishesUseCase listDishesUseCase;
+    private final CreateOrderUseCase createOrderUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -129,6 +135,30 @@ public class ApiRest {
         PageResult<Dish> result = listDishesUseCase.execute(id, categoria, page, size);
 
         return ResponseEntity.ok(PageResponse.from(result, DishResponse::from));
+
+    }
+
+
+    @PostMapping("/pedidos")
+    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request, @AuthenticationPrincipal Jwt jwt) {
+
+        List<OrderDish> dishes = request.platos().stream()
+                .map(dish -> OrderDish.builder()
+                        .idPlato(dish.idPlato())
+                        .cantidad(dish.cantidad())
+                        .build())
+                .toList();
+
+
+        Order order = Order.builder()
+                .idRestaurante(request.idRestaurante())
+                .platos(dishes)
+                .build();
+
+
+        Order saved = createOrderUseCase.execute(order, Long.valueOf(jwt.getSubject()));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(OrderResponse.from(saved));
 
     }
 

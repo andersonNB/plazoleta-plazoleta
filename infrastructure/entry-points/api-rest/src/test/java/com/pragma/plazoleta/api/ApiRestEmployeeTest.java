@@ -8,6 +8,7 @@ import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
+import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
@@ -59,6 +60,10 @@ class ApiRestEmployeeTest {
     // HU-10: ApiRest lo necesita para arrancar.
     @MockitoBean
     private ListDishesUseCase listDishesUseCase;
+
+    // ApiRest lo necesita para arrancar.
+    @MockitoBean
+    private CreateOrderUseCase createOrderUseCase;
 
     private MockMvc mvc;
 

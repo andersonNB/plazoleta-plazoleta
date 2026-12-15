@@ -87,4 +87,16 @@ class DishRepositoryAdapterTest {
         assertEquals(1, result.getTotalElements());
         verify(repository, never()).findByIdRestauranteAndActivoTrue(any(), any());
     }
+
+    // HU-11: una sola consulta para todos los platos del pedido (no una por plato).
+    @Test
+    void shouldFindAllDishesByIdsInOneQuery() {
+        when(repository.findAllById(List.of(10L, 11L))).thenReturn(List.of(bandeja,
+                new DishData(11L, "Jugo", 5000, "Natural", "https://j.png", 3L, 5L, true)));
+
+        List<Dish> result = gateway.findAllByIds(List.of(10L, 11L));
+
+        assertEquals(2, result.size());
+        assertEquals("Jugo", result.get(1).getNombre());
+    }
 }

@@ -32,6 +32,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/restaurantes/*/empleados").hasRole(RoleNames.PROPIETARIO)
                         .requestMatchers(HttpMethod.GET, "/api/restaurantes").hasRole(RoleNames.CLIENTE)
                         .requestMatchers(HttpMethod.GET, "/api/restaurantes/*/platos").hasRole(RoleNames.CLIENTE)
+                        .requestMatchers(HttpMethod.POST, "/api/pedidos").hasRole(RoleNames.CLIENTE)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
