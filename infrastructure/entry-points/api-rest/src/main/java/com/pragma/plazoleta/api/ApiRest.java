@@ -9,6 +9,7 @@ import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
+import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
@@ -35,6 +36,7 @@ public class ApiRest {
     private final RegisterEmployeeUseCase registerEmployeeUseCase;
     private final ChangeDishStatusUseCase changeDishStatusUseCase;
     private final ListRestaurantsUseCase listRestaurantsUseCase;
+    private final ListDishesUseCase listDishesUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -112,6 +114,21 @@ public class ApiRest {
         PageResult<Restaurant> result = listRestaurantsUseCase.execute(page, size);
 
         return ResponseEntity.ok(PageResponse.from(result, RestaurantSummaryResponse::from));
+
+    }
+
+
+    @GetMapping("/restaurantes/{id}/platos")
+    public ResponseEntity<PageResponse<DishResponse>> listDishes(
+            @PathVariable("id") Long id,
+            @RequestParam(name = "categoria", required = false) Long categoria,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
+
+        PageResult<Dish> result = listDishesUseCase.execute(id, categoria, page, size);
+
+        return ResponseEntity.ok(PageResponse.from(result, DishResponse::from));
 
     }
 
