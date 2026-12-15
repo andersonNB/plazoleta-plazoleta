@@ -16,4 +16,14 @@ public enum OrderStatus {
         return List.of(PENDIENTE, EN_PREPARACION, LISTO);
 
     }
+
+
+    public boolean canChangeTo(OrderStatus nuevo){
+        return switch (this){
+            case PENDIENTE -> nuevo == EN_PREPARACION || nuevo == CANCELADO;
+            case EN_PREPARACION -> nuevo == LISTO;
+            case LISTO -> nuevo == ENTREGADO;
+            case ENTREGADO, CANCELADO -> false;
+        };
+    }
 }

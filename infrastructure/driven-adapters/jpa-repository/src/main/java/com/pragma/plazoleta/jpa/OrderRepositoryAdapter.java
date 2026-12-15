@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -44,6 +45,18 @@ public class OrderRepositoryAdapter implements OrderRepository {
         List<Order> orders = result.getContent().stream().map(this::toEntity).toList();
 
         return new PageResult<>(orders, result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Order> findById(Long id) {
+        return repository.findById(id).map(this::toEntity);
+    }
+
+    @Override
+    @Transactional
+    public boolean updateIfStatus(Order order, OrderStatus estadoActual) {
+        return repository.updateIfStatus(order.getId(), estadoActual, order.getEstado(), order.getIdChef()) == 1;
     }
 
 

@@ -2,6 +2,7 @@ package com.pragma.plazoleta.model.order;
 
 import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.exception.BusinessException;
+import com.pragma.plazoleta.model.exception.InvalidOrderStatusException;
 import com.pragma.plazoleta.model.validation.DomainValidator;
 import lombok.*;
 
@@ -38,6 +39,16 @@ public class Order {
 
     public List<Long> dishIds() {
         return platos.stream().map(OrderDish::getIdPlato).distinct().toList();
+    }
+
+
+    public Order changeStatus(OrderStatus nuevo) {
+
+        if (!estado.canChangeTo(nuevo)) {
+            throw new InvalidOrderStatusException(ErrorMessages.INVALID_STATUS_CHANGE.formatted(estado, nuevo));
+        }
+
+        return toBuilder().estado(nuevo).build();
     }
 
 }
