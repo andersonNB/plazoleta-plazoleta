@@ -114,12 +114,6 @@ class ApiRestEmployeeTest {
     }
 
     @Test
-    void shouldReturn400WhenEmployeeIdIsMissing() {
-        register(clientAs(7, "PROPIETARIO"), "{}").expectStatus().isBadRequest();
-        verify(registerEmployeeUseCase, never()).execute(any(), any(), any());
-    }
-
-    @Test
     void shouldReturn403WhenAdminTriesToRegisterEmployee() {
         register(clientAs(1, "ADMINISTRADOR"), "{\"idEmpleado\":20}").expectStatus().isForbidden();
         verify(registerEmployeeUseCase, never()).execute(any(), any(), any());

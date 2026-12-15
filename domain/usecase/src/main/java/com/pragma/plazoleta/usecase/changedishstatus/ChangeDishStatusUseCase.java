@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.changedishstatus;
 
+import com.pragma.plazoleta.model.validation.DomainValidator;
 import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
@@ -17,6 +18,8 @@ public class ChangeDishStatusUseCase {
 
 
     public Dish execute(Long id, Boolean activo, Long idPropietario) {
+
+        DomainValidator.requireNotNull(activo, ErrorMessages.STATUS_REQUIRED);
 
         Dish dish = dishRepository.findById(id).orElseThrow(() -> new NotFoundException(ErrorMessages.DISH_NOT_FOUND));
 

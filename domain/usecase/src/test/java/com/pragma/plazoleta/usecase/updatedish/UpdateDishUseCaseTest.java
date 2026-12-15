@@ -112,4 +112,15 @@ class UpdateDishUseCaseTest {
         assertEquals("El restaurante no existe", ex.getMessage());
         verify(dishRepository, never()).save(any());
     }
+
+    @Test
+    void shouldThrowAndNotSaveWhenNewDescriptionIsBlank() {
+        when(dishRepository.findById(10L)).thenReturn(Optional.of(Dish.builder().id(10L).precio(25000).idRestaurante(5L).build()));
+        when(restaurantRepository.findById(5L)).thenReturn(Optional.of(Restaurant.builder().id(5L).idPropietario(7L).build()));
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> useCase.execute(10L, 30000, " ", 7L));
+
+        assertEquals("La descripción es obligatoria", ex.getMessage());
+        verify(dishRepository, never()).save(any());
+    }
 }

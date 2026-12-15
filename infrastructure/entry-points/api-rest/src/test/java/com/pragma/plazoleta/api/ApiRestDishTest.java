@@ -131,31 +131,11 @@ class ApiRestDishTest {
     }
 
     @Test
-    void shouldReturn400WhenPriceIsZero() {
-        post(body("0"))
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.message").isEqualTo("El precio debe ser mayor que 0");
-        verify(createDishUseCase, never()).execute(any(), any());
-    }
-
-    @Test
-    void shouldReturn400WhenPriceIsNegative() {
-        post(body("-500")).expectStatus().isBadRequest();
-        verify(createDishUseCase, never()).execute(any(), any());
-    }
-
-    @Test
     void shouldReturn400WhenPriceHasDecimals() {
         // Con Integer, Jackson convertiría 1500.5 en 1500 sin avisar; con BigDecimal + @Digits se rechaza.
         post(body("1500.5"))
                 .expectStatus().isBadRequest()
                 .expectBody().jsonPath("$.message").isEqualTo("El precio debe ser un número entero");
-        verify(createDishUseCase, never()).execute(any(), any());
-    }
-
-    @Test
-    void shouldReturn400WhenRequiredFieldsAreMissing() {
-        post("{\"nombre\":\"Bandeja\"}").expectStatus().isBadRequest();
         verify(createDishUseCase, never()).execute(any(), any());
     }
 
@@ -188,21 +168,6 @@ class ApiRestDishTest {
                 .jsonPath("$.nombre").isEqualTo("Bandeja");
 
         verify(updateDishUseCase).execute(10L, 30000, "Nueva", 7L);
-    }
-
-    @Test
-    void shouldReturn400WhenUpdatePriceIsZero() {
-        // Requiere @Valid en el parámetro del PATCH; sin él, la validación del DTO no corre.
-        patch("10", "{\"precio\":0,\"descripcion\":\"Nueva\"}")
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.message").isEqualTo("El precio debe ser mayor que 0");
-        verify(updateDishUseCase, never()).execute(any(), any(), any(), any());
-    }
-
-    @Test
-    void shouldReturn400WhenUpdateDescriptionIsMissing() {
-        patch("10", "{\"precio\":30000}").expectStatus().isBadRequest();
-        verify(updateDishUseCase, never()).execute(any(), any(), any(), any());
     }
 
     @Test
@@ -280,12 +245,6 @@ class ApiRestDishTest {
         patchStatus(client, "{\"activo\":false}")
                 .expectStatus().isOk()
                 .expectBody().jsonPath("$.activo").isEqualTo(false);
-    }
-
-    @Test
-    void shouldReturn400WhenStatusIsMissing() {
-        patchStatus(client, "{}").expectStatus().isBadRequest();
-        verify(changeDishStatusUseCase, never()).execute(any(), any(), any());
     }
 
     @Test

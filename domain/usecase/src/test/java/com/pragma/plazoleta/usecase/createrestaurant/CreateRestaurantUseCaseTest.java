@@ -125,4 +125,15 @@ class CreateRestaurantUseCaseTest {
         verifyNoInteractions(userGateway);
         verify(restaurantRepository, never()).save(any());
     }
+
+    @Test
+    void shouldValidateBeforeCallingAnyGateway() {
+        // El dominio protege la regla aunque el dato no llegue por el DTO.
+        Restaurant invalid = buildRestaurant().toBuilder().nit("900ABC").build();
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> useCase.execute(invalid));
+
+        assertEquals("El NIT debe ser numérico", ex.getMessage());
+        verifyNoInteractions(userGateway, restaurantRepository);
+    }
 }

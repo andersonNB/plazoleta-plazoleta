@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.usecase.changedishstatus;
 
+import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
@@ -15,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,5 +73,12 @@ class ChangeDishStatusUseCaseTest {
         NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(99L, false, 7L));
         assertEquals("El plato no existe", ex.getMessage());
         verify(dishRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenStatusIsNull() {
+        // Sin estado no se consulta ni se guarda nada.
+        assertThrows(BusinessException.class, () -> useCase.execute(10L, null, 7L));
+        verifyNoInteractions(dishRepository, restaurantRepository);
     }
 }

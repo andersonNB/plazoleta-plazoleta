@@ -101,30 +101,6 @@ class ApiRestCreateOrderTest {
     }
 
     @Test
-    void shouldReturn400WhenQuantityIsZero() {
-        postAs(9, "CLIENTE", "{\"idRestaurante\":5,\"platos\":[{\"idPlato\":10,\"cantidad\":0}]}")
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.message").isEqualTo("La cantidad debe ser mayor que 0");
-        verify(createOrderUseCase, never()).execute(any(), any());
-    }
-
-    @Test
-    void shouldReturn400WhenDishListIsEmpty() {
-        postAs(9, "CLIENTE", "{\"idRestaurante\":5,\"platos\":[]}")
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.message").isEqualTo("El pedido debe tener al menos un plato");
-        verify(createOrderUseCase, never()).execute(any(), any());
-    }
-
-    @Test
-    void shouldReturn400WhenRestaurantIsMissing() {
-        postAs(9, "CLIENTE", "{\"platos\":[{\"idPlato\":10,\"cantidad\":1}]}")
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.message").isEqualTo("El restaurante es obligatorio");
-        verify(createOrderUseCase, never()).execute(any(), any());
-    }
-
-    @Test
     void shouldReturn400WhenClientHasOrderInProgress() {
         when(createOrderUseCase.execute(any(Order.class), eq(9L))).thenThrow(new BusinessException("Ya tienes un pedido en proceso"));
 

@@ -1,5 +1,8 @@
 package com.pragma.plazoleta.model.order;
 
+import com.pragma.plazoleta.model.constants.ErrorMessages;
+import com.pragma.plazoleta.model.exception.BusinessException;
+import com.pragma.plazoleta.model.validation.DomainValidator;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -22,8 +25,14 @@ public class Order {
     private List<OrderDish> platos;
 
 
-    public boolean hasValidDishes() {
-        return platos != null && !platos.isEmpty() && platos.stream().allMatch(OrderDish::hasValidQuantity);
+    public void validate() {
+        DomainValidator.requireNotNull(idRestaurante, ErrorMessages.RESTAURANT_REQUIRED);
+
+        if (platos == null || platos.isEmpty()) {
+            throw new BusinessException(ErrorMessages.DISHES_REQUIRED);
+        }
+
+        platos.forEach(OrderDish::validate);
     }
 
 

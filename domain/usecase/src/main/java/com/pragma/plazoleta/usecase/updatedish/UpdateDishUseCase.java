@@ -3,7 +3,6 @@ package com.pragma.plazoleta.usecase.updatedish;
 import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
-import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
@@ -33,9 +32,7 @@ public class UpdateDishUseCase {
                 .descripcion(descripcion)
                 .build();
 
-        if (!update.hasValidPrice()) {
-            throw new BusinessException(ErrorMessages.INVALID_PRICE);
-        }
+        update.validatePriceAndDescription();
 
         return dishRepository.save(update);
     }

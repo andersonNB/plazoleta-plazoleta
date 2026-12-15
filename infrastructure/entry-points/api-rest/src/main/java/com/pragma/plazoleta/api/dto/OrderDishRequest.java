@@ -1,14 +1,17 @@
 package com.pragma.plazoleta.api.dto;
 
 import com.pragma.plazoleta.api.constants.ValidationConstants;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+
+import java.math.BigDecimal;
 
 public record OrderDishRequest(
-        @NotNull(message = ValidationConstants.DISH_ID_REQUIRED)
         Long idPlato,
+
+        // Se valida aquí porque hay que convertir BigDecimal a Integer antes de llegar al dominio.
         @NotNull(message = ValidationConstants.QUANTITY_REQUIRED)
-        @Positive(message = ValidationConstants.QUANTITY_POSITIVE)
-        Integer cantidad
+        @Digits(integer = 9, fraction = 0, message = ValidationConstants.QUANTITY_INTEGER)
+        BigDecimal cantidad
 ) {
 }

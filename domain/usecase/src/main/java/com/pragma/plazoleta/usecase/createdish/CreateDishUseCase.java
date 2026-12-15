@@ -4,7 +4,6 @@ import com.pragma.plazoleta.model.constants.ErrorMessages;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
-import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.NotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
@@ -21,9 +20,7 @@ public class CreateDishUseCase {
 
     public Dish execute(Dish dish, Long idPropietario) {
 
-        if (!dish.hasValidPrice()) {
-            throw new BusinessException(ErrorMessages.INVALID_PRICE);
-        }
+        dish.validate();
 
         Restaurant restaurant = restaurantRepository.findById(dish.getIdRestaurante()).orElseThrow(() -> new NotFoundException(ErrorMessages.RESTAURANT_NOT_FOUND));
 

@@ -18,6 +18,7 @@ public class CreateRestaurantUseCase {
 
     public Restaurant execute(Restaurant restaurant) {
 
+        restaurant.validate();
 
         if(restaurantRepository.existsByNit(restaurant.getNit())){
             throw new RestaurantAlreadyExistsException(ErrorMessages.NIT_ALREADY_EXISTS);

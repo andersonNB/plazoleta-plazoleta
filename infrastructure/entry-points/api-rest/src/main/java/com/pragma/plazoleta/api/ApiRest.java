@@ -46,7 +46,7 @@ public class ApiRest {
 
 
     @PostMapping("/restaurantes")
-    public ResponseEntity<RestaurantResponse> createRestaurant(@Valid @RequestBody CreateRestaurantRequest request) {
+    public ResponseEntity<RestaurantResponse> createRestaurant(@RequestBody CreateRestaurantRequest request) {
         Restaurant restaurant = Restaurant.builder()
                 .nombre(request.nombre())
                 .nit(request.nit())
@@ -88,7 +88,7 @@ public class ApiRest {
     }
 
     @PatchMapping("/platos/{id}/estado")
-    public ResponseEntity<DishResponse> changeDishStatus(@PathVariable("id") Long id, @Valid @RequestBody ChangeDishStatusRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<DishResponse> changeDishStatus(@PathVariable("id") Long id, @RequestBody ChangeDishStatusRequest request, @AuthenticationPrincipal Jwt jwt) {
 
         Dish updated = changeDishStatusUseCase.execute(id, request.activo(), Long.valueOf(jwt.getSubject()));
 
@@ -102,7 +102,7 @@ public class ApiRest {
 
 
     @PostMapping("/restaurantes/{id}/empleados")
-    public ResponseEntity<EmployeeRestaurantResponse> registerEmployee(@PathVariable("id") Long id, @Valid @RequestBody RegisterEmployeeRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<EmployeeRestaurantResponse> registerEmployee(@PathVariable("id") Long id, @RequestBody RegisterEmployeeRequest request, @AuthenticationPrincipal Jwt jwt) {
 
 
         EmployeeRestaurant saved = registerEmployeeUseCase.execute(id, request.idEmpleado(), Long.valueOf(jwt.getSubject()));
@@ -145,7 +145,7 @@ public class ApiRest {
         List<OrderDish> dishes = request.platos().stream()
                 .map(dish -> OrderDish.builder()
                         .idPlato(dish.idPlato())
-                        .cantidad(dish.cantidad())
+                        .cantidad(dish.cantidad().intValueExact())
                         .build())
                 .toList();
 

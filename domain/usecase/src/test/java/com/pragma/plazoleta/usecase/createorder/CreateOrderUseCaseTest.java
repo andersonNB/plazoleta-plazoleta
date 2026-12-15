@@ -104,7 +104,7 @@ class CreateOrderUseCaseTest {
         BusinessException zero = assertThrows(BusinessException.class, () -> useCase.execute(order(item(10L, 0)), CLIENT));
         assertThrows(BusinessException.class, () -> useCase.execute(order(item(10L, null)), CLIENT));
 
-        assertEquals("El pedido debe tener al menos un plato y cantidades mayores que 0", zero.getMessage());
+        assertEquals("La cantidad debe ser mayor que 0", zero.getMessage());
         verifyNoInteractions(restaurantRepository, orderRepository, dishRepository);
     }
 
