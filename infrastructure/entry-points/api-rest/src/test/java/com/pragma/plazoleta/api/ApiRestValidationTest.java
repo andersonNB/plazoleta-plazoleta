@@ -18,6 +18,7 @@ import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
+import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
@@ -48,7 +49,8 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 // Comprueba que cada dato inválido termine en 400 con su mensaje, sin importar en qué capa se valide.
 @SpringBootTest(classes = {TestConfig.class, CreateRestaurantUseCase.class, CreateDishUseCase.class, UpdateDishUseCase.class,
         ChangeDishStatusUseCase.class, GetRestaurantUseCase.class, RegisterEmployeeUseCase.class, ListRestaurantsUseCase.class,
-        ListDishesUseCase.class, CreateOrderUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
+        ListDishesUseCase.class, CreateOrderUseCase.class,
+        ListOrdersUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestValidationTest {
 
     private static final String RESTAURANT = "{'nombre':'Sabor 21','nit':'900123456','direccion':'Calle 1','telefono':'+573005698325','urlLogo':'https://logo.png','idPropietario':7}";

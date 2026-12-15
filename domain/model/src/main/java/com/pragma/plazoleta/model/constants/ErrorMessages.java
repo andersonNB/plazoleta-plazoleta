@@ -35,6 +35,7 @@ public final class ErrorMessages {
     public static final String DISHES_REQUIRED = "El pedido debe tener al menos un plato";
     public static final String DISH_ID_REQUIRED = "El id del plato es obligatorio";
     public static final String INVALID_QUANTITY = "La cantidad debe ser mayor que 0";
+    public static final String EMPLOYEE_WITHOUT_RESTAURANT = "El empleado no tiene un restaurante asignado";
 
     private ErrorMessages() {
 

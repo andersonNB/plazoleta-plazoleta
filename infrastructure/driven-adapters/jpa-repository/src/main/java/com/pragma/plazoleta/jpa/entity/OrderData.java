@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,9 +29,10 @@ public class OrderData {
     private OrderStatus estado;
     @Column(name = "id_chef")
     private Long idChef;
-    @Column(name="id_restaurante")
+    @Column(name = "id_restaurante")
     private Long idRestaurante;
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<OrderDishData> platos = new ArrayList<>();
 
 }
