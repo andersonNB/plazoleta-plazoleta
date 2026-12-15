@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.jpa;
 
 import com.pragma.plazoleta.jpa.entity.DishData;
+import com.pragma.plazoleta.model.commons.PageResult;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,10 +10,17 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.reactivecommons.utils.ObjectMapperImp;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,5 +60,31 @@ class DishRepositoryAdapterTest {
         assertEquals(10L, saved.getId());
         assertEquals(25000, saved.getPrecio());
         assertTrue(saved.getActivo());
+    }
+
+    // ---------- HU-10: el adaptador elige la consulta según si llega categoría ----------
+
+    private final DishData bandeja = new DishData(10L, "Bandeja", 25000, "Típica", "https://img.png", 2L, 5L, true);
+
+    @Test
+    void shouldUseQueryWithoutCategoryWhenCategoryIsNull() {
+        when(repository.findByIdRestauranteAndActivoTrue(eq(5L), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(bandeja), PageRequest.of(0, 10), 1));
+
+        PageResult<Dish> result = gateway.findActiveByRestaurant(5L, null, 0, 10);
+
+        assertEquals("Bandeja", result.getContent().get(0).getNombre());
+        verify(repository, never()).findByIdRestauranteAndIdCategoriaAndActivoTrue(any(), any(), any());
+    }
+
+    @Test
+    void shouldUseQueryWithCategoryWhenCategoryArrives() {
+        when(repository.findByIdRestauranteAndIdCategoriaAndActivoTrue(eq(5L), eq(2L), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(bandeja), PageRequest.of(0, 10), 1));
+
+        PageResult<Dish> result = gateway.findActiveByRestaurant(5L, 2L, 0, 10);
+
+        assertEquals(1, result.getTotalElements());
+        verify(repository, never()).findByIdRestauranteAndActivoTrue(any(), any());
     }
 }
