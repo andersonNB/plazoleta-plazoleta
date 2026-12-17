@@ -45,6 +45,8 @@ public final class ErrorMessages {
     public static final String MESSAGING_SERVICE_UNAVAILABLE = "No se pudo avisar al cliente, intenta de nuevo";
     public static final String PIN_REQUIRED = "El PIN es obligatorio";
     public static final String INVALID_PIN = "El PIN no es correcto";
+    public static final String ORDER_CANNOT_BE_CANCELLED = "Lo sentimos, tu pedido ya está en preparación y no puede cancelarse";
+    public static final String ORDER_FROM_OTHER_CLIENT = "El pedido no es tuyo";
 
 
     private ErrorMessages() {

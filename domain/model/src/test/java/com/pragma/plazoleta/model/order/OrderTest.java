@@ -85,4 +85,26 @@ class OrderTest {
 
         assertThrows(InvalidOrderStatusException.class, () -> order.deliver("000000"));
     }
+
+    // HU-16: solo PENDIENTE se cancela, y el original no cambia.
+    @Test
+    void shouldCancelPendingOrder() {
+        Order original = readyOrder(OrderStatus.PENDIENTE);
+
+        Order cancelled = original.cancel();
+
+        assertEquals(OrderStatus.CANCELADO, cancelled.getEstado());
+        assertEquals(OrderStatus.PENDIENTE, original.getEstado());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = OrderStatus.class, mode = EnumSource.Mode.EXCLUDE, names = "PENDIENTE")
+    void shouldNotCancelOrderThatIsNotPending(OrderStatus estado) {
+        Order order = readyOrder(estado);
+
+        InvalidOrderStatusException ex = assertThrows(InvalidOrderStatusException.class, order::cancel);
+
+        assertEquals("Lo sentimos, tu pedido ya está en preparación y no puede cancelarse", ex.getMessage());
+    }
+
 }

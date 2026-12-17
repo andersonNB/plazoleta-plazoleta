@@ -67,4 +67,14 @@ public class Order {
 
     }
 
+    public Order cancel(){
+
+        if(!estado.canChangeTo(OrderStatus.CANCELADO)){
+            throw new InvalidOrderStatusException(ErrorMessages.ORDER_CANNOT_BE_CANCELLED);
+        }
+
+        return toBuilder().estado(OrderStatus.CANCELADO).build();
+
+    }
+
 }
