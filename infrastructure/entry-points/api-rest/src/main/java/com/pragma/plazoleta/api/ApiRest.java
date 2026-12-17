@@ -17,6 +17,7 @@ import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
 import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
+import com.pragma.plazoleta.usecase.markorderready.MarkOrderReadyUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import jakarta.validation.Valid;
@@ -48,6 +49,7 @@ public class ApiRest {
     private final CreateOrderUseCase createOrderUseCase;
     private final ListOrdersUseCase listOrdersUseCase;
     private final AssignOrderUseCase assignOrderUseCase;
+    private final MarkOrderReadyUseCase markOrderReadyUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -186,6 +188,15 @@ public class ApiRest {
         Order assigned = assignOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.ok(OrderResponse.from(assigned));
+    }
+
+    @PatchMapping("/pedidos/{id}/listo")
+    public ResponseEntity<OrderResponse> markOrderReady(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+
+        Order ready = markOrderReadyUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+
+        return ResponseEntity.ok(OrderResponse.from(ready));
+
     }
 
 }

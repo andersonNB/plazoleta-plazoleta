@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/pedidos").hasRole(RoleNames.CLIENTE)
                         .requestMatchers(HttpMethod.GET, "/api/pedidos").hasRole(RoleNames.EMPLEADO)
                         .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/asignar").hasRole(RoleNames.EMPLEADO)
+                        .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/listo").hasRole(RoleNames.EMPLEADO)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

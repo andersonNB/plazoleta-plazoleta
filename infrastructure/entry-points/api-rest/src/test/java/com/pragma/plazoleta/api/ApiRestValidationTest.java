@@ -9,6 +9,7 @@ import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurant
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
+import com.pragma.plazoleta.model.notification.gateways.NotificationGateway;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import com.pragma.plazoleta.model.user.User;
 import com.pragma.plazoleta.model.user.gateways.UserGateway;
@@ -21,6 +22,7 @@ import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
 import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
+import com.pragma.plazoleta.usecase.markorderready.MarkOrderReadyUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +53,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 @SpringBootTest(classes = {TestConfig.class, CreateRestaurantUseCase.class, CreateDishUseCase.class, UpdateDishUseCase.class,
         ChangeDishStatusUseCase.class, GetRestaurantUseCase.class, RegisterEmployeeUseCase.class, ListRestaurantsUseCase.class,
         ListDishesUseCase.class, CreateOrderUseCase.class,
-        ListOrdersUseCase.class, AssignOrderUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
+        ListOrdersUseCase.class, AssignOrderUseCase.class, MarkOrderReadyUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestValidationTest {
 
     private static final String RESTAURANT = "{'nombre':'Sabor 21','nit':'900123456','direccion':'Calle 1','telefono':'+573005698325','urlLogo':'https://logo.png','idPropietario':7}";
@@ -72,6 +74,8 @@ class ApiRestValidationTest {
     private OrderRepository orderRepository;
     @MockitoBean
     private EmployeeRestaurantRepository employeeRestaurantRepository;
+    @MockitoBean
+    private NotificationGateway notificationGateway;
     @MockitoBean
     private UserGateway userGateway;
 

@@ -19,12 +19,13 @@ public interface OrderDataRepository extends CrudRepository<OrderData, Long> {
     Page<OrderData> findByIdRestauranteAndEstado(Long idRestaurante, OrderStatus estado, Pageable pageable);
 
     @Modifying
-    @Query("update OrderData o set o.estado = :nuevo, o.idChef=:idChef where o.id = :id and o.estado= :actual")
+    @Query("update OrderData o set o.estado = :nuevo, o.idChef=:idChef, o.pin = :pin where o.id = :id and o.estado= :actual")
     int updateIfStatus(
             @Param("id") Long id,
             @Param("actual") OrderStatus actual,
             @Param("nuevo") OrderStatus nuevo,
-            @Param("idChef") Long idChef
+            @Param("idChef") Long idChef,
+            @Param("pin") String pin
     );
 
 }

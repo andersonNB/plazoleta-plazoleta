@@ -34,5 +34,7 @@ public class OrderData {
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     private List<OrderDishData> platos = new ArrayList<>();
+    @Column(length = 6)
+    private String pin;
 
 }
