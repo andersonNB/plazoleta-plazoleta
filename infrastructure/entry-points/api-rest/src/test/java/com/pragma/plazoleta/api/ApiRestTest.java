@@ -5,6 +5,7 @@ import com.pragma.plazoleta.model.exception.BusinessException;
 import com.pragma.plazoleta.model.exception.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
+import com.pragma.plazoleta.usecase.deliverorder.DeliverOrderUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
@@ -90,6 +91,8 @@ class ApiRestTest {
     private AssignOrderUseCase assignOrderUseCase;
     @MockitoBean
     private MarkOrderReadyUseCase markOrderReadyUseCase;
+    @MockitoBean
+    private DeliverOrderUseCase deliverOrderUseCase;
 
     private MockMvc mvc;
 
