@@ -9,6 +9,7 @@ import com.pragma.plazoleta.model.order.OrderDish;
 import com.pragma.plazoleta.model.order.OrderStatus;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.assignorder.AssignOrderUseCase;
+import com.pragma.plazoleta.usecase.cancelorder.CancelOrderUseCase;
 import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
@@ -52,6 +53,7 @@ public class ApiRest {
     private final AssignOrderUseCase assignOrderUseCase;
     private final MarkOrderReadyUseCase markOrderReadyUseCase;
     private final DeliverOrderUseCase deliverOrderUseCase;
+    private final CancelOrderUseCase cancelOrderUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -208,6 +210,15 @@ public class ApiRest {
         Order delivered = deliverOrderUseCase.execute(id, request.pin(), Long.valueOf(jwt.getSubject()));
 
         return ResponseEntity.ok(OrderResponse.from(delivered));
+
+    }
+
+    @PatchMapping("/pedidos/{id}/cancelar")
+    public ResponseEntity<OrderResponse> cancelOrder(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+
+        Order cancelled = cancelOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+
+        return ResponseEntity.ok(OrderResponse.from(cancelled));
 
     }
 
