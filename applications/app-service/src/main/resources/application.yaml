@@ -35,6 +35,8 @@ cors:
 adapter:
   restconsumer:
     url: "http://localhost:8081"
+  mensajeria:
+    url: "http://localhost:8083"
 resilience4j:
   circuitbreaker:
     instances:
@@ -43,6 +45,15 @@ resilience4j:
         failureRateThreshold: 50
         slowCallRateThreshold: 50
         slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
+      sendSms:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "6s"
         permittedNumberOfCallsInHalfOpenState: 3
         slidingWindowSize: 10
         minimumNumberOfCalls: 10

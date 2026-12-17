@@ -15,6 +15,7 @@ import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
 import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
+import com.pragma.plazoleta.usecase.markorderready.MarkOrderReadyUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,8 @@ class ApiRestListOrdersTest {
     // ApiRest lo necesita para arrancar.
     @MockitoBean
     private AssignOrderUseCase assignOrderUseCase;
+    @MockitoBean
+    private MarkOrderReadyUseCase markOrderReadyUseCase;
     // ApiRest los necesita para arrancar.
     @MockitoBean
     private CreateOrderUseCase createOrderUseCase;

@@ -39,7 +39,11 @@ public final class ErrorMessages {
     public static final String ORDER_NOT_FOUND = "El pedido no existe";
     public static final String ORDER_FROM_OTHER_RESTAURANT = "El pedido no es de tu restaurante";
     public static final String INVALID_STATUS_CHANGE = "No se puede pasar el pedido de %s a %s";
-    public static final String ORDER_STATUS_CHANGED ="El pedido cambió de estado, vuelve a consultarlo";
+    public static final String ORDER_STATUS_CHANGED = "El pedido cambió de estado, vuelve a consultarlo";
+    public static final String ORDER_NOT_ASSIGNED_TO_YOU = "El pedido no está asignado a ti";
+    public static final String CLIENT_NOT_FOUND = "El cliente del pedido no existe";
+    public static final String MESSAGING_SERVICE_UNAVAILABLE = "No se pudo avisar al cliente, intenta de nuevo";
+
 
     private ErrorMessages() {
 

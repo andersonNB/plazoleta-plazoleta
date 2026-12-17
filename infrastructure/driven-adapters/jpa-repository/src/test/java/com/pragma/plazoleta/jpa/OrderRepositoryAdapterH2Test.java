@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // HU-12 contra una BD real en memoria (H2): filtro, orden, paginación y carga de los platos (relación LAZY).
@@ -139,6 +140,22 @@ class OrderRepositoryAdapterH2Test {
 
         assertEquals(OrderStatus.PENDIENTE, gateway.findById(other).orElseThrow().getEstado());
         assertEquals(Optional.empty(), gateway.findById(999999L));
+    }
+
+    // HU-14: el PIN se guarda con el cambio a LISTO y se borra si hay que devolver el pedido.
+    @Test
+    void shouldSaveAndClearThePin() {
+        Long id = save(5, OrderStatus.EN_PREPARACION, NOON);
+        Order inPreparation = gateway.findById(id).orElseThrow();
+        Order ready = inPreparation.toBuilder().estado(OrderStatus.LISTO).pin("012345").build();
+
+        assertTrue(gateway.updateIfStatus(ready, OrderStatus.EN_PREPARACION));
+        assertEquals("012345", gateway.findById(id).orElseThrow().getPin());
+
+        assertTrue(gateway.updateIfStatus(inPreparation, OrderStatus.LISTO));
+        Order restored = gateway.findById(id).orElseThrow();
+        assertNull(restored.getPin());
+        assertEquals(OrderStatus.EN_PREPARACION, restored.getEstado());
     }
 
 }

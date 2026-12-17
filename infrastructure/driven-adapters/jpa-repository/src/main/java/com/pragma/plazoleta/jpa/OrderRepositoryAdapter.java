@@ -56,9 +56,8 @@ public class OrderRepositoryAdapter implements OrderRepository {
     @Override
     @Transactional
     public boolean updateIfStatus(Order order, OrderStatus estadoActual) {
-        return repository.updateIfStatus(order.getId(), estadoActual, order.getEstado(), order.getIdChef()) == 1;
+        return repository.updateIfStatus(order.getId(), estadoActual, order.getEstado(), order.getIdChef(), order.getPin()) == 1;
     }
-
 
     private OrderData toData(Order order) {
 
@@ -69,6 +68,7 @@ public class OrderRepositoryAdapter implements OrderRepository {
         data.setEstado(order.getEstado());
         data.setIdChef(order.getIdChef());
         data.setIdRestaurante(order.getIdRestaurante());
+        data.setPin(order.getPin());
 
 
         for (OrderDish dish : order.getPlatos()) {
@@ -102,6 +102,7 @@ public class OrderRepositoryAdapter implements OrderRepository {
                 .estado(data.getEstado())
                 .idChef(data.getIdChef())
                 .idRestaurante(data.getIdRestaurante())
+                .pin(data.getPin())
                 .platos(dishes)
                 .build();
 
