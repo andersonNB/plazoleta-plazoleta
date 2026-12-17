@@ -1,5 +1,8 @@
 package com.pragma.plazoleta.model.order;
 
+import com.pragma.plazoleta.model.exception.InvalidOrderStatusException;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.EnumSource;
 import com.pragma.plazoleta.model.exception.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,5 +45,44 @@ class OrderTest {
         expectError(order(10L, 1).toBuilder().idRestaurante(null).build(), "El restaurante es obligatorio");
         expectError(order(10L, 1).toBuilder().platos(null).build(), "El pedido debe tener al menos un plato");
         expectError(order(10L, 1).toBuilder().platos(List.of()).build(), "El pedido debe tener al menos un plato");
+    }
+
+    // HU-15: el orden de las validaciones fija el mensaje que recibe el empleado.
+    private static Order readyOrder(OrderStatus estado) {
+        return Order.builder().id(1L).estado(estado).pin("012345").platos(List.of()).build();
+    }
+
+    @Test
+    void shouldDeliverWithCorrectPin() {
+        Order original = readyOrder(OrderStatus.LISTO);
+
+        Order delivered = original.deliver("012345");
+
+        assertEquals(OrderStatus.ENTREGADO, delivered.getEstado());
+        assertEquals(OrderStatus.LISTO, original.getEstado());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "   ")
+    void shouldRequirePin(String pin) {
+        BusinessException ex = assertThrows(BusinessException.class, () -> readyOrder(OrderStatus.LISTO).deliver(pin));
+
+        assertEquals("El PIN es obligatorio", ex.getMessage());
+    }
+
+    @Test
+    void shouldRejectWrongPin() {
+        BusinessException ex = assertThrows(BusinessException.class, () -> readyOrder(OrderStatus.LISTO).deliver("012346"));
+
+        assertEquals("El PIN no es correcto", ex.getMessage());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = OrderStatus.class, mode = EnumSource.Mode.EXCLUDE, names = "LISTO")
+    void shouldCheckStatusBeforePin(OrderStatus estado) {
+        Order order = readyOrder(estado);
+
+        assertThrows(InvalidOrderStatusException.class, () -> order.deliver("000000"));
     }
 }

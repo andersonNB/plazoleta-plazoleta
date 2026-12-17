@@ -52,4 +52,19 @@ public class Order {
         return toBuilder().estado(nuevo).build();
     }
 
+
+    public Order deliver(String pinIngresado) {
+        DomainValidator.requireText(pinIngresado, ErrorMessages.PIN_REQUIRED);
+
+        Order delivered = changeStatus(OrderStatus.ENTREGADO);
+
+        if (!pinIngresado.equals(pin)) {
+            throw new BusinessException(ErrorMessages.INVALID_PIN);
+        }
+
+
+        return delivered;
+
+    }
+
 }

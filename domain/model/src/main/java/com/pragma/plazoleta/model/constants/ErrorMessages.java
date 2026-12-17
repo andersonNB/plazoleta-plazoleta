@@ -43,6 +43,8 @@ public final class ErrorMessages {
     public static final String ORDER_NOT_ASSIGNED_TO_YOU = "El pedido no está asignado a ti";
     public static final String CLIENT_NOT_FOUND = "El cliente del pedido no existe";
     public static final String MESSAGING_SERVICE_UNAVAILABLE = "No se pudo avisar al cliente, intenta de nuevo";
+    public static final String PIN_REQUIRED = "El PIN es obligatorio";
+    public static final String INVALID_PIN = "El PIN no es correcto";
 
 
     private ErrorMessages() {
