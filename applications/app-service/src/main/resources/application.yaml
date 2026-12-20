@@ -37,6 +37,8 @@ adapter:
     url: "http://localhost:8081"
   mensajeria:
     url: "http://localhost:8083"
+  trazabilidad:
+    url: "http://localhost:8084"
 resilience4j:
   circuitbreaker:
     instances:
@@ -58,6 +60,16 @@ resilience4j:
         slidingWindowSize: 10
         minimumNumberOfCalls: 10
         waitDurationInOpenState: "10s"
+      registerTraceability:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
+
 
 jwt:
   secret: "${JWT_SECRET}"

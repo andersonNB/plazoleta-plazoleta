@@ -1,5 +1,10 @@
 package com.pragma.plazoleta.usecase.assignorder;
 
+import com.pragma.plazoleta.model.traceability.Traceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
+import static org.mockito.Mockito.verifyNoInteractions;
+import com.pragma.plazoleta.model.user.User;
+import com.pragma.plazoleta.model.user.gateways.UserGateway;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
@@ -35,11 +40,18 @@ import static org.mockito.Mockito.when;
 class AssignOrderUseCaseTest {
 
     private static final Long EMPLOYEE = 20L;
+    private static final String EMPLOYEE_EMAIL = "empleado@correo.com";
+    private static final String CLIENT_EMAIL = "cliente@correo.com";
 
     @Mock
     private OrderRepository orderRepository;
     @Mock
     private EmployeeRestaurantRepository employeeRestaurantRepository;
+
+    @Mock
+    private UserGateway userGateway;
+    @Mock
+    private TraceabilityGateway traceabilityGateway;
 
     @InjectMocks
     private AssignOrderUseCase useCase;
@@ -58,9 +70,10 @@ class AssignOrderUseCaseTest {
     void shouldAssignEmployeeAndMoveToInPreparation() {
         employeeWorksAt(5);
         orderIs(OrderStatus.PENDIENTE);
+        clientExists();
         when(orderRepository.updateIfStatus(any(Order.class), eq(OrderStatus.PENDIENTE))).thenReturn(true);
 
-        Order assigned = useCase.execute(1L, EMPLOYEE);
+        Order assigned = useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL);
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).updateIfStatus(captor.capture(), eq(OrderStatus.PENDIENTE));
@@ -68,6 +81,14 @@ class AssignOrderUseCaseTest {
         assertEquals(EMPLOYEE, captor.getValue().getIdChef());
         assertEquals(9L, assigned.getIdCliente());
         assertEquals(1, assigned.getPlatos().size());
+
+        Traceability log = registeredLog();
+        assertEquals(OrderStatus.PENDIENTE, log.getEstadoAnterior());
+        assertEquals(OrderStatus.EN_PREPARACION, log.getEstadoNuevo());
+        assertEquals(EMPLOYEE, log.getIdEmpleado());
+        assertEquals(EMPLOYEE_EMAIL, log.getCorreoEmpleado());
+        assertEquals(CLIENT_EMAIL, log.getCorreoCliente());
+        assertEquals(5L, log.getIdRestaurante());
     }
 
     @ParameterizedTest
@@ -76,7 +97,7 @@ class AssignOrderUseCaseTest {
         employeeWorksAt(5);
         orderIs(estado);
 
-        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verify(orderRepository, never()).updateIfStatus(any(), any());
     }
 
@@ -85,10 +106,12 @@ class AssignOrderUseCaseTest {
         // Los dos leyeron PENDIENTE, pero el otro guardó antes: la BD no actualiza ninguna fila.
         employeeWorksAt(5);
         orderIs(OrderStatus.PENDIENTE);
+        clientExists();
         when(orderRepository.updateIfStatus(any(Order.class), eq(OrderStatus.PENDIENTE))).thenReturn(false);
 
-        InvalidOrderStatusException ex = assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE));
+        InvalidOrderStatusException ex = assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         assertEquals("El pedido cambió de estado, vuelve a consultarlo", ex.getMessage());
+        verifyNoInteractions(traceabilityGateway);
     }
 
     @Test
@@ -96,7 +119,7 @@ class AssignOrderUseCaseTest {
         employeeWorksAt(6);
         orderIs(OrderStatus.PENDIENTE);
 
-        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE));
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         assertEquals("El pedido no es de tu restaurante", ex.getMessage());
         verify(orderRepository, never()).updateIfStatus(any(), any());
     }
@@ -106,7 +129,7 @@ class AssignOrderUseCaseTest {
         employeeWorksAt(5);
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
-        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         assertEquals("El pedido no existe", ex.getMessage());
     }
 
@@ -114,7 +137,29 @@ class AssignOrderUseCaseTest {
     void shouldRejectEmployeeWithoutRestaurant() {
         when(employeeRestaurantRepository.findByIdEmpleado(EMPLOYEE)).thenReturn(Optional.empty());
 
-        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNoInteractions(orderRepository);
+    }
+
+    private void clientExists() {
+        when(userGateway.findById(9L)).thenReturn(Optional.of(User.builder().id(9L).correo(CLIENT_EMAIL).build()));
+    }
+
+    private Traceability registeredLog() {
+        ArgumentCaptor<Traceability> log = ArgumentCaptor.forClass(Traceability.class);
+        verify(traceabilityGateway).register(log.capture());
+        return log.getValue();
+    }
+
+    @Test
+    void shouldNotAssignWhenClientDoesNotExist() {
+        employeeWorksAt(5);
+        orderIs(OrderStatus.PENDIENTE);
+        when(userGateway.findById(9L)).thenReturn(Optional.empty());
+
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
+        assertEquals("El cliente del pedido no existe", ex.getMessage());
+        verify(orderRepository, never()).updateIfStatus(any(), any());
+        verifyNoInteractions(traceabilityGateway);
     }
 }

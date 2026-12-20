@@ -10,6 +10,8 @@ import com.pragma.plazoleta.model.notification.gateways.NotificationGateway;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderStatus;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
+import com.pragma.plazoleta.model.traceability.Traceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
 import com.pragma.plazoleta.model.user.User;
 import com.pragma.plazoleta.model.user.gateways.UserGateway;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +28,10 @@ public class MarkOrderReadyUseCase {
     private final OrderRepository orderRepository;
     private final UserGateway userGateway;
     private final NotificationGateway notificationGateway;
+    private final TraceabilityGateway traceabilityGateway;
 
 
-    public Order execute(Long idPedido, Long idEmpleado) {
+    public Order execute(Long idPedido, Long idEmpleado, String correoEmpleado) {
 
         Order order = orderRepository.findById(idPedido).orElseThrow(() -> new NotFoundException(ErrorMessages.ORDER_NOT_FOUND));
 
@@ -47,6 +50,8 @@ public class MarkOrderReadyUseCase {
         }
 
         notifyClient(order, ready, client.getCelular());
+
+        traceabilityGateway.register(Traceability.of(ready, order.getEstado(), client.getCorreo(), idEmpleado, correoEmpleado));
 
         return ready;
     }

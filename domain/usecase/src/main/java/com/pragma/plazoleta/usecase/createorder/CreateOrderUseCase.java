@@ -9,6 +9,8 @@ import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderStatus;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
+import com.pragma.plazoleta.model.traceability.Traceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
@@ -20,9 +22,10 @@ public class CreateOrderUseCase {
     private final OrderRepository orderRepository;
     private final DishRepository dishRepository;
     private final RestaurantRepository restaurantRepository;
+    private final TraceabilityGateway traceabilityGateway;
 
 
-    public Order execute(Order order, Long idCliente) {
+    public Order execute(Order order, Long idCliente, String correoCliente) {
 
         order.validate();
 
@@ -65,9 +68,13 @@ public class CreateOrderUseCase {
                 .idChef(null)
                 .build();
 
+        Order saved = orderRepository.save(newOrder);
 
-        return orderRepository.save(newOrder);
+        traceabilityGateway.register(
+                Traceability.of(saved, null, correoCliente, null, null));
 
+
+        return saved;
     }
 
 }

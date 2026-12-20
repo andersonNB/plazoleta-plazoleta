@@ -94,7 +94,7 @@ class ApiRestAssignOrderTest {
 
     @Test
     void shouldReturn200WithTheAssignedOrder() {
-        when(assignOrderUseCase.execute(1L, 20L)).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
+        when(assignOrderUseCase.execute(1L, 20L, "20@correo.com")).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
                 .estado(OrderStatus.EN_PREPARACION).idChef(20L).fecha(LocalDateTime.of(2026, 12, 15, 12, 0))
                 .platos(List.of(OrderDish.builder().idPlato(10L).cantidad(2).build())).build());
 
@@ -108,7 +108,7 @@ class ApiRestAssignOrderTest {
 
     @Test
     void shouldReturn409WhenOrderIsNotPending() {
-        when(assignOrderUseCase.execute(1L, 20L))
+        when(assignOrderUseCase.execute(1L, 20L, "20@correo.com"))
                 .thenThrow(new InvalidOrderStatusException("No se puede pasar el pedido de LISTO a EN_PREPARACION"));
 
         patchAs("EMPLEADO")
@@ -118,14 +118,14 @@ class ApiRestAssignOrderTest {
 
     @Test
     void shouldReturn404WhenOrderDoesNotExist() {
-        when(assignOrderUseCase.execute(1L, 20L)).thenThrow(new NotFoundException("El pedido no existe"));
+        when(assignOrderUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new NotFoundException("El pedido no existe"));
 
         patchAs("EMPLEADO").expectStatus().isNotFound();
     }
 
     @Test
     void shouldReturn403WhenOrderIsFromAnotherRestaurant() {
-        when(assignOrderUseCase.execute(1L, 20L)).thenThrow(new ForbiddenException("El pedido no es de tu restaurante"));
+        when(assignOrderUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new ForbiddenException("El pedido no es de tu restaurante"));
 
         patchAs("EMPLEADO")
                 .expectStatus().isForbidden()
@@ -136,6 +136,6 @@ class ApiRestAssignOrderTest {
     void shouldReturn403WhenUserIsNotEmployee() {
         patchAs("CLIENTE").expectStatus().isForbidden();
         patchAs("PROPIETARIO").expectStatus().isForbidden();
-        verify(assignOrderUseCase, never()).execute(any(), any());
+        verify(assignOrderUseCase, never()).execute(any(), any(), any());
     }
 }

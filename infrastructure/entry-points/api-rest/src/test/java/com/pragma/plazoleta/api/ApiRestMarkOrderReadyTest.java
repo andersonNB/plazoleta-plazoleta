@@ -94,7 +94,7 @@ class ApiRestMarkOrderReadyTest {
 
     @Test
     void shouldReturn200WithoutExposingThePin() {
-        when(markOrderReadyUseCase.execute(1L, 20L)).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
+        when(markOrderReadyUseCase.execute(1L, 20L, "20@correo.com")).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
                 .estado(OrderStatus.LISTO).idChef(20L).pin("123456").fecha(LocalDateTime.of(2026, 12, 15, 12, 0))
                 .platos(List.of(OrderDish.builder().idPlato(10L).cantidad(2).build())).build());
 
@@ -107,7 +107,7 @@ class ApiRestMarkOrderReadyTest {
 
     @Test
     void shouldReturn503WhenClientCouldNotBeNotified() {
-        when(markOrderReadyUseCase.execute(1L, 20L))
+        when(markOrderReadyUseCase.execute(1L, 20L, "20@correo.com"))
                 .thenThrow(new MessagingServiceUnavailableException("No se pudo avisar al cliente, intenta de nuevo"));
 
         patchAs("EMPLEADO")
@@ -117,7 +117,7 @@ class ApiRestMarkOrderReadyTest {
 
     @Test
     void shouldReturn409WhenOrderIsNotInPreparation() {
-        when(markOrderReadyUseCase.execute(1L, 20L))
+        when(markOrderReadyUseCase.execute(1L, 20L, "20@correo.com"))
                 .thenThrow(new InvalidOrderStatusException("No se puede pasar el pedido de LISTO a LISTO"));
 
         patchAs("EMPLEADO").expectStatus().isEqualTo(409);
@@ -125,7 +125,7 @@ class ApiRestMarkOrderReadyTest {
 
     @Test
     void shouldReturn403WhenOrderBelongsToAnotherEmployee() {
-        when(markOrderReadyUseCase.execute(1L, 20L)).thenThrow(new ForbiddenException("El pedido no está asignado a ti"));
+        when(markOrderReadyUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new ForbiddenException("El pedido no está asignado a ti"));
 
         patchAs("EMPLEADO")
                 .expectStatus().isForbidden()
@@ -136,6 +136,6 @@ class ApiRestMarkOrderReadyTest {
     void shouldReturn403WhenUserIsNotEmployee() {
         patchAs("CLIENTE").expectStatus().isForbidden();
         patchAs("PROPIETARIO").expectStatus().isForbidden();
-        verify(markOrderReadyUseCase, never()).execute(any(), any());
+        verify(markOrderReadyUseCase, never()).execute(any(), any(), any());
     }
 }

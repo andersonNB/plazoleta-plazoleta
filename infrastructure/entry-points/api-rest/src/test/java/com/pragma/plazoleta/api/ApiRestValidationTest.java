@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.api;
 
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
 import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
@@ -80,6 +81,8 @@ class ApiRestValidationTest {
     private NotificationGateway notificationGateway;
     @MockitoBean
     private UserGateway userGateway;
+    @MockitoBean
+    private TraceabilityGateway traceabilityGateway;
 
     private MockMvc mvc;
 

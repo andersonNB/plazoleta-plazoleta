@@ -96,7 +96,7 @@ class ApiRestCancelOrderTest {
 
     @Test
     void shouldReturn200WithTheCancelledOrder() {
-        when(cancelOrderUseCase.execute(1L, 20L)).thenReturn(Order.builder().id(1L).idCliente(20L).idRestaurante(5L)
+        when(cancelOrderUseCase.execute(1L, 20L, "20@correo.com")).thenReturn(Order.builder().id(1L).idCliente(20L).idRestaurante(5L)
                 .estado(OrderStatus.CANCELADO).fecha(LocalDateTime.of(2026, 12, 15, 12, 0))
                 .platos(List.of(OrderDish.builder().idPlato(10L).cantidad(2).build())).build());
 
@@ -107,7 +107,7 @@ class ApiRestCancelOrderTest {
 
     @Test
     void shouldReturnTheExactMessageWhenOrderIsNotPending() {
-        when(cancelOrderUseCase.execute(1L, 20L)).thenThrow(new InvalidOrderStatusException(CANNOT_CANCEL));
+        when(cancelOrderUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new InvalidOrderStatusException(CANNOT_CANCEL));
 
         patchAs("CLIENTE")
                 .expectStatus().isEqualTo(409)
@@ -116,7 +116,7 @@ class ApiRestCancelOrderTest {
 
     @Test
     void shouldReturn403WhenOrderBelongsToAnotherClient() {
-        when(cancelOrderUseCase.execute(1L, 20L)).thenThrow(new ForbiddenException("El pedido no es tuyo"));
+        when(cancelOrderUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new ForbiddenException("El pedido no es tuyo"));
 
         patchAs("CLIENTE")
                 .expectStatus().isForbidden()
@@ -125,7 +125,7 @@ class ApiRestCancelOrderTest {
 
     @Test
     void shouldReturn404WhenOrderDoesNotExist() {
-        when(cancelOrderUseCase.execute(1L, 20L)).thenThrow(new NotFoundException("El pedido no existe"));
+        when(cancelOrderUseCase.execute(1L, 20L, "20@correo.com")).thenThrow(new NotFoundException("El pedido no existe"));
 
         patchAs("CLIENTE").expectStatus().isNotFound();
     }
@@ -134,6 +134,6 @@ class ApiRestCancelOrderTest {
     void shouldReturn403WhenUserIsNotClient() {
         patchAs("EMPLEADO").expectStatus().isForbidden();
         patchAs("PROPIETARIO").expectStatus().isForbidden();
-        verify(cancelOrderUseCase, never()).execute(any(), any());
+        verify(cancelOrderUseCase, never()).execute(any(), any(), any());
     }
 }
