@@ -1,5 +1,10 @@
 package com.pragma.plazoleta.usecase.deliverorder;
 
+import com.pragma.plazoleta.model.traceability.Traceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
+import static org.mockito.Mockito.verifyNoInteractions;
+import com.pragma.plazoleta.model.user.User;
+import com.pragma.plazoleta.model.user.gateways.UserGateway;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exception.BusinessException;
@@ -34,11 +39,18 @@ class DeliverOrderUseCaseTest {
 
     private static final Long EMPLOYEE = 20L;
     private static final String PIN = "012345";
+    private static final String EMPLOYEE_EMAIL = "empleado@correo.com";
+    private static final String CLIENT_EMAIL = "cliente@correo.com";
 
     @Mock
     private OrderRepository orderRepository;
     @Mock
     private EmployeeRestaurantRepository employeeRestaurantRepository;
+
+    @Mock
+    private UserGateway userGateway;
+    @Mock
+    private TraceabilityGateway traceabilityGateway;
 
     @InjectMocks
     private DeliverOrderUseCase useCase;
@@ -57,9 +69,10 @@ class DeliverOrderUseCaseTest {
     void shouldDeliverReadyOrderWithCorrectPin() {
         employeeWorksAt(5);
         orderIs(OrderStatus.LISTO);
+        clientExists();
         when(orderRepository.updateIfStatus(any(Order.class), eq(OrderStatus.LISTO))).thenReturn(true);
 
-        Order delivered = useCase.execute(1L, PIN, EMPLOYEE);
+        Order delivered = useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL);
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).updateIfStatus(captor.capture(), eq(OrderStatus.LISTO));
@@ -67,6 +80,13 @@ class DeliverOrderUseCaseTest {
         assertEquals(21L, captor.getValue().getIdChef());
         assertEquals(PIN, captor.getValue().getPin());
         assertEquals(OrderStatus.ENTREGADO, delivered.getEstado());
+
+        Traceability log = registeredLog();
+        assertEquals(OrderStatus.LISTO, log.getEstadoAnterior());
+        assertEquals(OrderStatus.ENTREGADO, log.getEstadoNuevo());
+        assertEquals(EMPLOYEE, log.getIdEmpleado());
+        assertEquals(EMPLOYEE_EMAIL, log.getCorreoEmpleado());
+        assertEquals(CLIENT_EMAIL, log.getCorreoCliente());
     }
 
     @Test
@@ -74,9 +94,10 @@ class DeliverOrderUseCaseTest {
         employeeWorksAt(5);
         orderIs(OrderStatus.LISTO);
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> useCase.execute(1L, "999999", EMPLOYEE));
+        BusinessException ex = assertThrows(BusinessException.class, () -> useCase.execute(1L, "999999", EMPLOYEE, EMPLOYEE_EMAIL));
 
         assertEquals("El PIN no es correcto", ex.getMessage());
+        verifyNoInteractions(userGateway, traceabilityGateway);
         verify(orderRepository, never()).updateIfStatus(any(), any());
     }
 
@@ -85,7 +106,7 @@ class DeliverOrderUseCaseTest {
         employeeWorksAt(5);
         orderIs(OrderStatus.ENTREGADO);
 
-        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, PIN, EMPLOYEE));
+        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
         verify(orderRepository, never()).updateIfStatus(any(), any());
     }
 
@@ -93,10 +114,12 @@ class DeliverOrderUseCaseTest {
     void shouldRejectWhenStatusChangedMeanwhile() {
         employeeWorksAt(5);
         orderIs(OrderStatus.LISTO);
+        clientExists();
         when(orderRepository.updateIfStatus(any(Order.class), eq(OrderStatus.LISTO))).thenReturn(false);
 
-        InvalidOrderStatusException ex = assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, PIN, EMPLOYEE));
+        InvalidOrderStatusException ex = assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
         assertEquals("El pedido cambió de estado, vuelve a consultarlo", ex.getMessage());
+        verifyNoInteractions(traceabilityGateway);
     }
 
     @Test
@@ -104,7 +127,7 @@ class DeliverOrderUseCaseTest {
         employeeWorksAt(6);
         orderIs(OrderStatus.LISTO);
 
-        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, PIN, EMPLOYEE));
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
 
         assertEquals("El pedido no es de tu restaurante", ex.getMessage());
         verify(orderRepository, never()).updateIfStatus(any(), any());
@@ -115,14 +138,35 @@ class DeliverOrderUseCaseTest {
         employeeWorksAt(5);
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> useCase.execute(1L, PIN, EMPLOYEE));
+        assertThrows(NotFoundException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
     }
 
     @Test
     void shouldRejectEmployeeWithoutRestaurant() {
         when(employeeRestaurantRepository.findByIdEmpleado(EMPLOYEE)).thenReturn(Optional.empty());
 
-        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, PIN, EMPLOYEE));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNoInteractions(orderRepository);
+    }
+
+    private void clientExists() {
+        when(userGateway.findById(9L)).thenReturn(Optional.of(User.builder().id(9L).correo(CLIENT_EMAIL).build()));
+    }
+
+    private Traceability registeredLog() {
+        ArgumentCaptor<Traceability> log = ArgumentCaptor.forClass(Traceability.class);
+        verify(traceabilityGateway).register(log.capture());
+        return log.getValue();
+    }
+
+    @Test
+    void shouldNotDeliverWhenClientDoesNotExist() {
+        employeeWorksAt(5);
+        orderIs(OrderStatus.LISTO);
+        when(userGateway.findById(9L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> useCase.execute(1L, PIN, EMPLOYEE, EMPLOYEE_EMAIL));
+        verify(orderRepository, never()).updateIfStatus(any(), any());
+        verifyNoInteractions(traceabilityGateway);
     }
 }

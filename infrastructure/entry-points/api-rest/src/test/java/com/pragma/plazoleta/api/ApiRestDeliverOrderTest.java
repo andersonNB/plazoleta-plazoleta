@@ -97,7 +97,7 @@ class ApiRestDeliverOrderTest {
 
     @Test
     void shouldReturn200WithTheDeliveredOrder() {
-        when(deliverOrderUseCase.execute(1L, "123456", 20L)).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
+        when(deliverOrderUseCase.execute(1L, "123456", 20L, "20@correo.com")).thenReturn(Order.builder().id(1L).idCliente(9L).idRestaurante(5L)
                 .estado(OrderStatus.ENTREGADO).idChef(20L).pin("123456").fecha(LocalDateTime.of(2026, 12, 15, 12, 0))
                 .platos(List.of(OrderDish.builder().idPlato(10L).cantidad(2).build())).build());
 
@@ -110,7 +110,7 @@ class ApiRestDeliverOrderTest {
 
     @Test
     void shouldReturn400WhenPinIsWrong() {
-        when(deliverOrderUseCase.execute(1L, "123456", 20L)).thenThrow(new BusinessException("El PIN no es correcto"));
+        when(deliverOrderUseCase.execute(1L, "123456", 20L, "20@correo.com")).thenThrow(new BusinessException("El PIN no es correcto"));
 
         patchAs("EMPLEADO", BODY)
                 .expectStatus().isBadRequest()
@@ -119,7 +119,7 @@ class ApiRestDeliverOrderTest {
 
     @Test
     void shouldPassNullPinWhenBodyHasNoPin() {
-        when(deliverOrderUseCase.execute(1L, null, 20L)).thenThrow(new BusinessException("El PIN es obligatorio"));
+        when(deliverOrderUseCase.execute(1L, null, 20L, "20@correo.com")).thenThrow(new BusinessException("El PIN es obligatorio"));
 
         patchAs("EMPLEADO", "{}")
                 .expectStatus().isBadRequest()
@@ -128,7 +128,7 @@ class ApiRestDeliverOrderTest {
 
     @Test
     void shouldReturn409WhenOrderIsNotReady() {
-        when(deliverOrderUseCase.execute(1L, "123456", 20L))
+        when(deliverOrderUseCase.execute(1L, "123456", 20L, "20@correo.com"))
                 .thenThrow(new InvalidOrderStatusException("No se puede pasar el pedido de ENTREGADO a ENTREGADO"));
 
         patchAs("EMPLEADO", BODY).expectStatus().isEqualTo(409);
@@ -136,7 +136,7 @@ class ApiRestDeliverOrderTest {
 
     @Test
     void shouldReturn403WhenOrderIsFromAnotherRestaurant() {
-        when(deliverOrderUseCase.execute(1L, "123456", 20L)).thenThrow(new ForbiddenException("El pedido no es de tu restaurante"));
+        when(deliverOrderUseCase.execute(1L, "123456", 20L, "20@correo.com")).thenThrow(new ForbiddenException("El pedido no es de tu restaurante"));
 
         patchAs("EMPLEADO", BODY).expectStatus().isForbidden();
     }
@@ -145,6 +145,6 @@ class ApiRestDeliverOrderTest {
     void shouldReturn403WhenUserIsNotEmployee() {
         patchAs("CLIENTE", BODY).expectStatus().isForbidden();
         patchAs("PROPIETARIO", BODY).expectStatus().isForbidden();
-        verify(deliverOrderUseCase, never()).execute(any(), any(), any());
+        verify(deliverOrderUseCase, never()).execute(any(), any(), any(), any());
     }
 }

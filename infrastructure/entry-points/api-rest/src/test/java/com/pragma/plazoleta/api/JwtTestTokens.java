@@ -22,7 +22,7 @@ final class JwtTestTokens {
     static String token(long userId, String rol) {
         NimbusJwtEncoder encoder = NimbusJwtEncoder.withSecretKey(
                 new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256")).build();
-        JwtClaimsSet claims = JwtClaimsSet.builder().subject(String.valueOf(userId)).claim("rol", rol)
+        JwtClaimsSet claims = JwtClaimsSet.builder().subject(String.valueOf(userId)).claim("rol", rol).claim("correo", userId + "@correo.com")
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(3600)).build();
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();

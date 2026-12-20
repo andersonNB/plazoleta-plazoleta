@@ -1,5 +1,8 @@
 package com.pragma.plazoleta.usecase.markorderready;
 
+import com.pragma.plazoleta.model.traceability.Traceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
+import static org.mockito.Mockito.verifyNoInteractions;
 import com.pragma.plazoleta.model.exception.ForbiddenException;
 import com.pragma.plazoleta.model.exception.InvalidOrderStatusException;
 import com.pragma.plazoleta.model.exception.MessagingServiceUnavailableException;
@@ -44,6 +47,8 @@ import static org.mockito.Mockito.when;
 class MarkOrderReadyUseCaseTest {
 
     private static final Long EMPLOYEE = 20L;
+    private static final String EMPLOYEE_EMAIL = "empleado@correo.com";
+    private static final String CLIENT_EMAIL = "cliente@correo.com";
     private static final Long CLIENT = 9L;
     private static final String PHONE = "+573001112233";
 
@@ -54,6 +59,9 @@ class MarkOrderReadyUseCaseTest {
     @Mock
     private NotificationGateway notificationGateway;
 
+    @Mock
+    private TraceabilityGateway traceabilityGateway;
+
     @InjectMocks
     private MarkOrderReadyUseCase useCase;
 
@@ -63,7 +71,7 @@ class MarkOrderReadyUseCaseTest {
     }
 
     private void clientExists() {
-        when(userGateway.findById(CLIENT)).thenReturn(Optional.of(User.builder().id(CLIENT).celular(PHONE).build()));
+        when(userGateway.findById(CLIENT)).thenReturn(Optional.of(User.builder().id(CLIENT).celular(PHONE).correo(CLIENT_EMAIL).build()));
     }
 
     private void updateReturns(boolean updated) {
@@ -76,7 +84,7 @@ class MarkOrderReadyUseCaseTest {
         clientExists();
         updateReturns(true);
 
-        Order ready = useCase.execute(1L, EMPLOYEE);
+        Order ready = useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL);
 
         ArgumentCaptor<Order> saved = ArgumentCaptor.forClass(Order.class);
         ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
@@ -90,6 +98,12 @@ class MarkOrderReadyUseCaseTest {
         assertEquals(OrderStatus.LISTO, saved.getValue().getEstado());
         assertEquals(EMPLOYEE, saved.getValue().getIdChef());
         assertEquals(OrderStatus.LISTO, ready.getEstado());
+
+        Traceability log = registeredLog();
+        assertEquals(OrderStatus.EN_PREPARACION, log.getEstadoAnterior());
+        assertEquals(OrderStatus.LISTO, log.getEstadoNuevo());
+        assertEquals(EMPLOYEE_EMAIL, log.getCorreoEmpleado());
+        assertEquals(CLIENT_EMAIL, log.getCorreoCliente());
     }
 
     @Test
@@ -99,20 +113,21 @@ class MarkOrderReadyUseCaseTest {
         updateReturns(true);
         doThrow(new MessagingServiceUnavailableException("sin servicio")).when(notificationGateway).sendSms(anyString(), anyString());
 
-        assertThrows(MessagingServiceUnavailableException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(MessagingServiceUnavailableException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
 
         ArgumentCaptor<Order> restored = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).updateIfStatus(restored.capture(), eq(OrderStatus.LISTO));
         assertEquals(OrderStatus.EN_PREPARACION, restored.getValue().getEstado());
         assertEquals(EMPLOYEE, restored.getValue().getIdChef());
         assertNull(restored.getValue().getPin());
+        verifyNoInteractions(traceabilityGateway);
     }
 
     @Test
     void shouldRejectOrderAssignedToAnotherEmployee() {
         orderIs(OrderStatus.EN_PREPARACION, 21L);
 
-        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE));
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
 
         assertEquals("El pedido no está asignado a ti", ex.getMessage());
         verifyNothingChanged();
@@ -122,7 +137,7 @@ class MarkOrderReadyUseCaseTest {
     void shouldRejectOrderWithoutAssignedEmployee() {
         orderIs(OrderStatus.PENDIENTE, null);
 
-        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNothingChanged();
     }
 
@@ -131,7 +146,7 @@ class MarkOrderReadyUseCaseTest {
     void shouldRejectOrderThatIsNotInPreparation(OrderStatus estado) {
         orderIs(estado, EMPLOYEE);
 
-        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNothingChanged();
     }
 
@@ -141,7 +156,7 @@ class MarkOrderReadyUseCaseTest {
         clientExists();
         updateReturns(false);
 
-        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(InvalidOrderStatusException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
 
         verify(orderRepository, times(1)).updateIfStatus(any(), any());
         verifyNoInteractions(notificationGateway);
@@ -152,7 +167,7 @@ class MarkOrderReadyUseCaseTest {
         orderIs(OrderStatus.EN_PREPARACION, EMPLOYEE);
         when(userGateway.findById(CLIENT)).thenThrow(new UserServiceUnavailableException("caido"));
 
-        assertThrows(UserServiceUnavailableException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(UserServiceUnavailableException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNothingChanged();
     }
 
@@ -161,7 +176,7 @@ class MarkOrderReadyUseCaseTest {
         orderIs(OrderStatus.EN_PREPARACION, EMPLOYEE);
         when(userGateway.findById(CLIENT)).thenReturn(Optional.empty());
 
-        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
 
         assertEquals("El cliente del pedido no existe", ex.getMessage());
         verifyNothingChanged();
@@ -171,12 +186,18 @@ class MarkOrderReadyUseCaseTest {
     void shouldReturnNotFoundWhenOrderDoesNotExist() {
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE));
+        assertThrows(NotFoundException.class, () -> useCase.execute(1L, EMPLOYEE, EMPLOYEE_EMAIL));
         verifyNothingChanged();
     }
 
     private void verifyNothingChanged() {
         verify(orderRepository, never()).updateIfStatus(any(), any());
         verifyNoInteractions(notificationGateway);
+    }
+
+    private Traceability registeredLog() {
+        ArgumentCaptor<Traceability> log = ArgumentCaptor.forClass(Traceability.class);
+        verify(traceabilityGateway).register(log.capture());
+        return log.getValue();
     }
 }

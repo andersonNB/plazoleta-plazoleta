@@ -39,6 +39,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ApiRest {
 
+    private static final String EMAIL_CLAIM = "correo";
 
     private final CreateRestaurantUseCase createRestaurantUseCase;
     private final CreateDishUseCase createDishUseCase;
@@ -167,7 +168,7 @@ public class ApiRest {
                 .build();
 
 
-        Order saved = createOrderUseCase.execute(order, Long.valueOf(jwt.getSubject()));
+        Order saved = createOrderUseCase.execute(order, Long.valueOf(jwt.getSubject()), jwt.getClaimAsString(EMAIL_CLAIM));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(OrderResponse.from(saved));
 
@@ -189,7 +190,7 @@ public class ApiRest {
     @PatchMapping("/pedidos/{id}/asignar")
     public ResponseEntity<OrderResponse> assignOrder(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
 
-        Order assigned = assignOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+        Order assigned = assignOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()), jwt.getClaimAsString(EMAIL_CLAIM));
 
         return ResponseEntity.ok(OrderResponse.from(assigned));
     }
@@ -197,7 +198,7 @@ public class ApiRest {
     @PatchMapping("/pedidos/{id}/listo")
     public ResponseEntity<OrderResponse> markOrderReady(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
 
-        Order ready = markOrderReadyUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+        Order ready = markOrderReadyUseCase.execute(id, Long.valueOf(jwt.getSubject()), jwt.getClaimAsString(EMAIL_CLAIM));
 
         return ResponseEntity.ok(OrderResponse.from(ready));
 
@@ -207,7 +208,7 @@ public class ApiRest {
     @PatchMapping("/pedidos/{id}/entregar")
     public ResponseEntity<OrderResponse> deliverOrder(@PathVariable("id") Long id, @RequestBody DeliverOrderRequest request, @AuthenticationPrincipal Jwt jwt) {
 
-        Order delivered = deliverOrderUseCase.execute(id, request.pin(), Long.valueOf(jwt.getSubject()));
+        Order delivered = deliverOrderUseCase.execute(id, request.pin(), Long.valueOf(jwt.getSubject()), jwt.getClaimAsString(EMAIL_CLAIM));
 
         return ResponseEntity.ok(OrderResponse.from(delivered));
 
@@ -216,7 +217,7 @@ public class ApiRest {
     @PatchMapping("/pedidos/{id}/cancelar")
     public ResponseEntity<OrderResponse> cancelOrder(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
 
-        Order cancelled = cancelOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+        Order cancelled = cancelOrderUseCase.execute(id, Long.valueOf(jwt.getSubject()), jwt.getClaimAsString(EMAIL_CLAIM));
 
         return ResponseEntity.ok(OrderResponse.from(cancelled));
 

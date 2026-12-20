@@ -99,7 +99,7 @@ class ApiRestCreateOrderTest {
 
     @Test
     void shouldReturn201WithPendingOrderAndClientFromToken() {
-        when(createOrderUseCase.execute(any(Order.class), eq(9L))).thenAnswer(inv -> ((Order) inv.getArgument(0)).toBuilder()
+        when(createOrderUseCase.execute(any(Order.class), eq(9L), eq("9@correo.com"))).thenAnswer(inv -> ((Order) inv.getArgument(0)).toBuilder()
                 .id(1L).idCliente(9L).estado(OrderStatus.PENDIENTE).fecha(LocalDateTime.now()).build());
 
         postAs(9, "CLIENTE", ORDER_JSON)
@@ -114,14 +114,14 @@ class ApiRestCreateOrderTest {
 
         // El idCliente 999 del body no existe en el DTO: el cliente es el del token (sub = 9).
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(createOrderUseCase).execute(captor.capture(), eq(9L));
+        verify(createOrderUseCase).execute(captor.capture(), eq(9L), eq("9@correo.com"));
         assertNull(captor.getValue().getIdCliente());
         assertEquals(11L, captor.getValue().getPlatos().get(1).getIdPlato());
     }
 
     @Test
     void shouldReturn400WhenClientHasOrderInProgress() {
-        when(createOrderUseCase.execute(any(Order.class), eq(9L))).thenThrow(new BusinessException("Ya tienes un pedido en proceso"));
+        when(createOrderUseCase.execute(any(Order.class), eq(9L), eq("9@correo.com"))).thenThrow(new BusinessException("Ya tienes un pedido en proceso"));
 
         postAs(9, "CLIENTE", ORDER_JSON)
                 .expectStatus().isBadRequest()
@@ -131,6 +131,6 @@ class ApiRestCreateOrderTest {
     @Test
     void shouldReturn403WhenOwnerTriesToOrder() {
         postAs(7, "PROPIETARIO", ORDER_JSON).expectStatus().isForbidden();
-        verify(createOrderUseCase, never()).execute(any(), any());
+        verify(createOrderUseCase, never()).execute(any(), any(), any());
     }
 }
