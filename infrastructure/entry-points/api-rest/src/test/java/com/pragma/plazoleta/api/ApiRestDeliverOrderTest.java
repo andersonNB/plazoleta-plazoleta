@@ -11,6 +11,7 @@ import com.pragma.plazoleta.usecase.changedishstatus.ChangeDishStatusUseCase;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.deliverorder.DeliverOrderUseCase;
 import com.pragma.plazoleta.usecase.cancelorder.CancelOrderUseCase;
+import com.pragma.plazoleta.usecase.orderefficiency.OrderEfficiencyUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
@@ -61,6 +62,8 @@ class ApiRestDeliverOrderTest {
     private DeliverOrderUseCase deliverOrderUseCase;
     @MockitoBean
     private CancelOrderUseCase cancelOrderUseCase;
+    @MockitoBean
+    private OrderEfficiencyUseCase orderEfficiencyUseCase;
     // ApiRest los necesita para arrancar.
     @MockitoBean
     private CreateOrderUseCase createOrderUseCase;

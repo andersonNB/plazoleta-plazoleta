@@ -7,6 +7,7 @@ import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.deliverorder.DeliverOrderUseCase;
 import com.pragma.plazoleta.usecase.cancelorder.CancelOrderUseCase;
+import com.pragma.plazoleta.usecase.orderefficiency.OrderEfficiencyUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
@@ -83,6 +84,8 @@ class ApiRestEmployeeTest {
     private DeliverOrderUseCase deliverOrderUseCase;
     @MockitoBean
     private CancelOrderUseCase cancelOrderUseCase;
+    @MockitoBean
+    private OrderEfficiencyUseCase orderEfficiencyUseCase;
 
     private MockMvc mvc;
 

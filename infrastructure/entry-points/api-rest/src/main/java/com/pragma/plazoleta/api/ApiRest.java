@@ -3,6 +3,7 @@ package com.pragma.plazoleta.api;
 import com.pragma.plazoleta.api.dto.*;
 import com.pragma.plazoleta.model.commons.PageResult;
 import com.pragma.plazoleta.model.dish.Dish;
+import com.pragma.plazoleta.model.efficiency.EfficiencyReport;
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDish;
@@ -20,6 +21,7 @@ import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
 import com.pragma.plazoleta.usecase.listorders.ListOrdersUseCase;
 import com.pragma.plazoleta.usecase.listrestaurants.ListRestaurantsUseCase;
 import com.pragma.plazoleta.usecase.markorderready.MarkOrderReadyUseCase;
+import com.pragma.plazoleta.usecase.orderefficiency.OrderEfficiencyUseCase;
 import com.pragma.plazoleta.usecase.registeremployee.RegisterEmployeeUseCase;
 import com.pragma.plazoleta.usecase.updatedish.UpdateDishUseCase;
 import jakarta.validation.Valid;
@@ -55,6 +57,7 @@ public class ApiRest {
     private final MarkOrderReadyUseCase markOrderReadyUseCase;
     private final DeliverOrderUseCase deliverOrderUseCase;
     private final CancelOrderUseCase cancelOrderUseCase;
+    private final OrderEfficiencyUseCase orderEfficiencyUseCase;
 
 
     @PostMapping("/restaurantes")
@@ -148,6 +151,16 @@ public class ApiRest {
 
         return ResponseEntity.ok(PageResponse.from(result, DishResponse::from));
 
+    }
+
+
+    @GetMapping("/restaurantes/{id}/eficiencia")
+    public ResponseEntity<EfficiencyResponse> orderEfficiency(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+
+        EfficiencyReport report = orderEfficiencyUseCase.execute(id, Long.valueOf(jwt.getSubject()));
+
+
+        return ResponseEntity.ok(EfficiencyResponse.from(report));
     }
 
 

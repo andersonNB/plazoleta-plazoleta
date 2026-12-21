@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @AllArgsConstructor
 @Builder
@@ -20,6 +22,7 @@ public class Traceability {
     private final Long idEmpleado;
     private final String correoEmpleado;
     private final Long idRestaurante;
+    private final LocalDateTime fecha;
 
 
     public static Traceability of(Order order, OrderStatus estadoAnterior, String correoCliente, Long idEmpleado, String correoEmpleado) {
