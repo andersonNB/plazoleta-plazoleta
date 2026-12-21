@@ -69,4 +69,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleMessagingServiceDown(MessagingServiceUnavailableException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(MESSAGE, ex.getMessage()));
     }
+
+    @ExceptionHandler(TraceabilityServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleTraceabilityServiceDown(TraceabilityServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(MESSAGE, ex.getMessage()));
+    }
 }

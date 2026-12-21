@@ -20,6 +20,7 @@ import com.pragma.plazoleta.usecase.createdish.CreateDishUseCase;
 import com.pragma.plazoleta.usecase.createorder.CreateOrderUseCase;
 import com.pragma.plazoleta.usecase.deliverorder.DeliverOrderUseCase;
 import com.pragma.plazoleta.usecase.cancelorder.CancelOrderUseCase;
+import com.pragma.plazoleta.usecase.orderefficiency.OrderEfficiencyUseCase;
 import com.pragma.plazoleta.usecase.createrestaurant.CreateRestaurantUseCase;
 import com.pragma.plazoleta.usecase.getrestaurant.GetRestaurantUseCase;
 import com.pragma.plazoleta.usecase.listdishes.ListDishesUseCase;
@@ -56,7 +57,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 @SpringBootTest(classes = {TestConfig.class, CreateRestaurantUseCase.class, CreateDishUseCase.class, UpdateDishUseCase.class,
         ChangeDishStatusUseCase.class, GetRestaurantUseCase.class, RegisterEmployeeUseCase.class, ListRestaurantsUseCase.class,
         ListDishesUseCase.class, CreateOrderUseCase.class,
-        ListOrdersUseCase.class, AssignOrderUseCase.class, MarkOrderReadyUseCase.class, DeliverOrderUseCase.class, CancelOrderUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
+        ListOrdersUseCase.class, AssignOrderUseCase.class, MarkOrderReadyUseCase.class, DeliverOrderUseCase.class, CancelOrderUseCase.class, OrderEfficiencyUseCase.class}, properties = "jwt.secret=" + JwtTestTokens.SECRET)
 class ApiRestValidationTest {
 
     private static final String RESTAURANT = "{'nombre':'Sabor 21','nit':'900123456','direccion':'Calle 1','telefono':'+573005698325','urlLogo':'https://logo.png','idPropietario':7}";

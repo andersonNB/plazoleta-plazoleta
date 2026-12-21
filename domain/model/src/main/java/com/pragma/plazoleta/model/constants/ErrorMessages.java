@@ -47,6 +47,7 @@ public final class ErrorMessages {
     public static final String INVALID_PIN = "El PIN no es correcto";
     public static final String ORDER_CANNOT_BE_CANCELLED = "Lo sentimos, tu pedido ya está en preparación y no puede cancelarse";
     public static final String ORDER_FROM_OTHER_CLIENT = "El pedido no es tuyo";
+    public static final String TRACEABILITY_SERVICE_UNAVAILABLE = "No se pudo consultar la trazabilidad, intenta de nuevo";
 
 
     private ErrorMessages() {
